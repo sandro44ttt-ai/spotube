@@ -125,7 +125,9 @@ class WebViewController(val navigationCommands: NavigationCommands): KoinCompone
 
     fun navigateTo(url: String, pluginId: String) {
         if (this.content != null) {
-            throw IllegalStateException("WebView is already open. Please close the current WebView before navigating to a new URL.")
+            logger.w { "Replacing existing WebView session for plugin=$pluginId" }
+            navigationCommands.pop(Routes.WebView)
+            endSession()
         }
         this.currentSession++
         this.currentPluginId = pluginId
@@ -136,7 +138,9 @@ class WebViewController(val navigationCommands: NavigationCommands): KoinCompone
 
     fun navigateToHTML(html: String, pluginId: String) {
         if (this.content != null) {
-            throw IllegalStateException("WebView is already open. Please close the current WebView before navigating to a new URL.")
+            logger.w { "Replacing existing WebView HTML session for plugin=$pluginId" }
+            navigationCommands.pop(Routes.WebView)
+            endSession()
         }
         this.currentSession++
         this.currentPluginId = pluginId

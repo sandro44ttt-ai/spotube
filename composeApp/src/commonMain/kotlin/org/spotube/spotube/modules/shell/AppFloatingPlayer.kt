@@ -18,70 +18,80 @@
 package org.spotube.spotube.modules.shell
 
 
-import org.spotube.spotube.core.ui.theming.AppIcon
-import org.spotube.millennium.composables.MillenniumIconButton
-import org.spotube.millennium.composables.MillenniumIconButtonStyle
-import org.spotube.millennium.composables.MillenniumProgress
-import org.spotube.millennium.theme.millenniumSurface
-import org.spotube.millennium.theme.MillenniumTheme
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import androidx.compose.ui.graphics.lerp
+import org.spotube.spotube.core.ui.media.rememberDominantColor
+import com.composeunstyled.Text
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
 import org.spotube.spotube.modules.saved_tracks.SavedTracksViewModel
 import org.spotube.spotube.modules.saved_tracks.SAVED_TRACKS_COLLECTION_ID
 import org.spotube.spotube.resources.iconsax.Iconsax
-import org.spotube.spotube.resources.iconsax.IconsaxPause
-import org.spotube.spotube.resources.iconsax.IconsaxPlay
 import org.spotube.spotube.resources.iconsax.IconsaxMusic
 import org.jetbrains.compose.resources.stringResource
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.player_play_content_description
 import spotube.composeapp.generated.resources.player_pause_content_description
 import spotube.composeapp.generated.resources.player_nothing_playing
+import spotube.composeapp.generated.resources.player_lyrics
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
+import org.spotube.spotube.core.audioplayer.PlayerState
+import org.spotube.spotube.core.ui.component.spotify.SpotifyBufferingIndicator
+import org.spotube.spotube.core.ui.theming.AppTheme
 
-internal val FloatingPlayerContentHeight = 64.dp
-internal val FloatingPlayerBottomBleed = 16.dp
+/**
+ * Spotify 9.2 floating mini player.
+ * `floating_now_playing_bar_content_size`: 56dp tall pill, 8dp radius, gray_15 (#282828) fill,
+ * 8dp side/bottom margin, 8dp content padding, 40dp artwork, 2dp progress line
+ * pinned to the bottom edge (now_playing_bar.xml).
+ */
+internal val FloatingPlayerContentHeight = 56.dp
+
+val LocalPlayerExpand = staticCompositionLocalOf<() -> Unit> { {} }
 
 // The floating player on small screens that appears above the floating AppBottombar
 //
 // on left the album art, song title, artists grouped together
 // on right the playback controls
-// top border is actually the progress bar
+// top border is actually the progress bar (2dp, accent color)
 // users can skip to next or previous track by swiping left or right on the player
 //
 // the player can be expanded to the full screen by swiping up on the player, and can be collapsed
@@ -89,9 +99,9 @@ internal val FloatingPlayerBottomBleed = 16.dp
 @Composable
 fun AppFloatingPlayer(
     modifier: Modifier = Modifier,
-    onExpand: (() -> Unit)? = null,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    onExpandLyrics: () -> Unit = {},
     audioPlayer: AudioPlayerInterface = koinInject(),
     audioPlayerQueue: AudioPlayerQueue = koinInject(),
     savedTracksViewModel: SavedTracksViewModel = koinViewModel<SavedTracksViewModel>(
@@ -100,6 +110,7 @@ fun AppFloatingPlayer(
     )
 ) {
     val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
+    val onExpandPlayer = LocalPlayerExpand.current
     val scope = rememberCoroutineScope()
     val albumArtModifier =
         rememberSharedAlbumArtModifier(sharedTransitionScope, animatedVisibilityScope)
@@ -117,13 +128,15 @@ fun AppFloatingPlayer(
     FloatingPlayerContent(
         playerUiState = playerUiState,
         modifier = modifier,
-        onExpand = onExpand,
         albumArtModifier = albumArtModifier,
         onPlayPause = ::onPlayPause,
+        onExpandLyrics = onExpandLyrics,
+        onExpandPlayer = onExpandPlayer,
         heartButton = {
             PlayerHeartButton(
                 audioPlayerQueue = audioPlayerQueue,
-                savedTracksViewModel = savedTracksViewModel
+                savedTracksViewModel = savedTracksViewModel,
+                style = PlayerSaveButtonStyle.MiniPlus
             )
         }
     )
@@ -133,113 +146,138 @@ fun AppFloatingPlayer(
 internal fun FloatingPlayerContent(
     playerUiState: PlayerUiState,
     modifier: Modifier = Modifier,
-    onExpand: (() -> Unit)? = null,
     albumArtModifier: Modifier = Modifier,
     onPlayPause: () -> Unit,
+    onExpandLyrics: () -> Unit = {},
+    onExpandPlayer: () -> Unit = {},
     heartButton: @Composable () -> Unit
 ) {
     val coverModel = playerUiState.coverModel
-    val root = AppComponents.slot(AppSlots.FloatingPlayerRoot)[AppState.Default]
-    val art = AppComponents.slot(AppSlots.FloatingPlayerArtwork)[AppState.Default]
-    val info = AppComponents.slot(AppSlots.FloatingPlayerInfo)[AppState.Default]
+    val coverPainter = rememberAsyncImagePainter(model = coverModel)
+    val coverDominant = rememberDominantColor(
+        (coverPainter.state as? AsyncImagePainter.State.Success)?.result?.image
+    )
+    val barColor = lerp(SpotifyTokens.Bar, coverDominant ?: SpotifyTokens.Bar, 0.65f)
+
+    // Spotify only shows the now-playing bar while something is queued.
+    val stopped = playerUiState.playerState == PlayerState.IDLE ||
+        playerUiState.playerState == PlayerState.COMPLETED ||
+        (playerUiState.playerState == PlayerState.PAUSED && playerUiState.position.inWholeMilliseconds == 0L)
+    if (playerUiState.queue.isEmpty() || stopped) return
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(FloatingPlayerContentHeight + FloatingPlayerBottomBleed)
-            .padding(horizontal = root.horizontalMargin)
-            .millenniumSurface(
-                background = root.background,
-                shape = root.shape,
-                borderColor = root.borderColor,
-                borderWidth = root.borderWidth,
-                shadowElevation = root.shadowElevation,
-            )
-            .then(
-                if (onExpand != null) {
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onExpand
-                    )
-                } else {
-                    Modifier
-                }
-            )
+            .height(FloatingPlayerContentHeight)
+            .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+            .clickable(onClick = onExpandPlayer)
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                // Only the surface extends beneath the navigation bar, not the controls.
-                .padding(bottom = FloatingPlayerBottomBleed)
+                .clip(RoundedCornerShape(8.dp))
+                .background(barColor)
         ) {
-            MillenniumProgress(
-                progress = playerUiState.progress,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(root.progressHeight)
-            )
-            Spacer(modifier = Modifier.height(root.progressSpacing))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(root.contentPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 Row(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
+                        .clickable(onClick = onExpandPlayer),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(art.size)
+                            .size(40.dp)
                             .then(albumArtModifier)
-                            .clip(art.shape)
-                            .background(art.background),
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(SpotifyTokens.Highlight),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (coverModel != null) AsyncImage(
-                            model = coverModel,
+                        if (coverModel != null) androidx.compose.foundation.Image(
+                            painter = coverPainter,
                             contentDescription = playerUiState.title,
-                            modifier = Modifier
-                                .fillMaxSize(),
+                            modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
-                        else AppIcon(
+                        else MillenniumIcon(
                             Iconsax.IconsaxMusic, contentDescription = null,
-                            tint = art.placeholderTint, modifier = Modifier.size(art.placeholderSize)
+                            tint = SpotifyTokens.Muted, modifier = Modifier.size(20.dp)
                         )
                     }
-                    Column(modifier = Modifier.padding(start = art.spacing)) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 12.dp, end = 4.dp)
+                    ) {
                         Text(
                             text = if (playerUiState.queue.isEmpty()) stringResource(Res.string.player_nothing_playing) else playerUiState.title,
-                            style = info.titleStyle,
+                            style = AppTheme.typography.labelLarge.copy(
+                                color = Color.White,
+                                fontSize = 13.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         if (playerUiState.queue.isNotEmpty()) Text(
                             text = playerUiState.artists,
-                            style = info.subtitleStyle,
+                            style = AppTheme.typography.labelSmall.copy(
+                                color = SpotifyTokens.Muted,
+                                fontSize = 11.sp
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    heartButton()
-                    Spacer(modifier = Modifier.size(root.controlsSpacing))
-                    MillenniumIconButton(
-                        onClick = onPlayPause,
-                        enabled = playerUiState.queue.isNotEmpty(),
-                        style = MillenniumIconButtonStyle.Secondary
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clickable(onClick = onExpandLyrics),
+                        contentAlignment = Alignment.Center
                     ) {
-                        AppIcon(
-                            if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                            contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description)
+                        MillenniumIcon(
+                            imageVector = Iconsax.SpotifyLyrics,
+                            contentDescription = stringResource(Res.string.player_lyrics),
+                            modifier = Modifier.size(24.dp),
+                            tint = Color.White
                         )
                     }
+                    heartButton()
+                    // Spotify mini player uses a plain white play/pause glyph (no green circle).
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clickable(onClick = onPlayPause),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (playerUiState.playerState == PlayerState.BUFFERING) {
+                            SpotifyBufferingIndicator(size = 20.dp)
+                        } else {
+                            MillenniumIcon(
+                                imageVector = if (playerUiState.isPlaying) Iconsax.SpotifyPause else Iconsax.SpotifyPlay,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                                tint = Color.White
+                            )
+                        }
+                    }
+                }
+
+                // 2dp progress line welded to the bottom edge of the pill.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(Color(0x33FFFFFF))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(playerUiState.progress.coerceIn(0f, 1f))
+                            .height(2.dp)
+                            .background(Color.White)
+                    )
                 }
             }
         }

@@ -17,19 +17,30 @@
 
 package org.spotube.spotube.modules.settings.components
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ScreensSlots
-import org.spotube.spotube.core.ui.theming.AppTheme
-import com.composeunstyled.Text
-import org.spotube.millennium.composables.MillenniumListTile
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.composeunstyled.Text
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
+import org.spotube.spotube.core.ui.theming.AppTheme
 
 /**
- * Reusable setting card item component for consistent styling
- * across all list items in the settings screen
+ * Spotify settings row: a flat 64dp row with a 24dp leading glyph, a two-line
+ * text block and a compact trailing control. No card or panel around the row.
  */
 @Composable
 fun SettingCardItem(
@@ -41,26 +52,43 @@ fun SettingCardItem(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val row = AppComponents.slot(ScreensSlots.SettingsRow)[AppState.Default]
-    MillenniumListTile(
-        selected = false,
-        enabled = enabled,
-        onClick = onClick,
-        modifier = modifier,
-        leading = icon,
-        title = {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            icon()
+            Spacer(modifier = Modifier.width(16.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                title,
-                style = row.titleStyle
+                text = title,
+                style = AppTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-        },
-        subtitle = subtitle?.let {
-            {
+            if (!subtitle.isNullOrBlank()) {
                 Text(
-                    it,
-                    style = row.subtitleStyle
+                    text = subtitle,
+                    style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                    color = SpotifyTokens.Muted,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
-        },
-        trailing = trailingContent)
+        }
+        if (trailingContent != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+            trailingContent()
+        }
+    }
 }

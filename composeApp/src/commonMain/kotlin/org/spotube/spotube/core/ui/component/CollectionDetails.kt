@@ -18,19 +18,17 @@
 package org.spotube.spotube.core.ui.component
 
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ContentSlots
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.height
 import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.millennium.composables.MillenniumCard
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumSeparator
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,12 +37,16 @@ import org.spotube.millennium.adaptive.WindowBreakpoints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
@@ -53,11 +55,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import org.spotube.spotube.core.ui.media.rememberDominantColor
 import org.spotube.spotube.core.ui.misc.TextWithShimmer
 import org.spotube.spotube.core.ui.misc.shimmerApply
+import org.spotube.spotube.core.ui.component.spotify.SpotifyOutlineCircleIconButton
+import org.spotube.spotube.core.ui.component.spotify.SpotifyOutlinePillButton
+import org.spotube.spotube.core.ui.component.spotify.SpotifyPlayPillButton
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
+import org.spotube.spotube.core.ui.component.spotify.spotifyCollectionHeaderBrush
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxAddSquare
 import org.spotube.spotube.resources.iconsax.IconsaxEdit
@@ -79,6 +91,7 @@ fun CollectionDetails(
     title: String,
     description: String,
     imageURL: String,
+    imageModel: Any? = null,
     imageResource: DrawableResource? = null,
     ownerName: String,
     ownerImageURL: String?,
@@ -97,18 +110,32 @@ fun CollectionDetails(
     isAddToQueueLoading: Boolean = false,
     onFollowClick: () -> Unit = { },
     showFollowButton: Boolean = true,
-    onEdit: (() -> Unit)? = null,
-    sharedElementKey: String? = null,
-    /** Coil model for on-device artwork; an embedded ByteArray takes priority over [imageURL]. */
-    imageModel: Any? = null,
     showOwner: Boolean = true,
+    onEdit: (() -> Unit)? = null,
     extraActions: (@Composable () -> Unit)? = null,
+    statsText: String? = null,
+    onDownload: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null,    sharedElementKey: String? = null,
     artworkShape: androidx.compose.ui.graphics.Shape? = null,
     placeholderIcon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
-    Box(modifier = modifier.fillMaxWidth()) {
-        val isCompact = currentWindowWidthBreakpoint() isBelow WindowBreakpoints.Medium
-        val look = AppComponents.slot(ContentSlots.CollectionHeader)[AppState.Default]
-
+    val isCompact = currentWindowWidthBreakpoint() isBelow WindowBreakpoints.Medium
+    val headerPainter = rememberAsyncImagePainter(model = imageModel ?: imageURL)
+    val dominantColor = rememberDominantColor(
+        (headerPainter.state as? AsyncImagePainter.State.Success)?.result?.image
+    )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                if (isCompact) {
+                    spotifyCollectionHeaderBrush(dominantColor)
+                } else {
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF2A2A2A), Color(0xFF121212))
+                    )
+                }
+            )
+    ) {
         val sharedTransitionScope = LocalSharedTransitionScope.current
         val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
 
@@ -117,11 +144,11 @@ fun CollectionDetails(
                 if (onAddToJam != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(look.buttonSpacing)) {
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MillenniumButton(
                             modifier = if (isCompact) Modifier.weight(1f) else Modifier,
                             onClick = onAddToJam!!) {
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = Iconsax.IconsaxAddSquare,
                                 contentDescription = stringResource(Res.string.track_options_add_to_jam))
                             TextWithShimmer(text = stringResource(Res.string.track_options_add_to_jam))
@@ -131,31 +158,24 @@ fun CollectionDetails(
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(look.buttonSpacing)) {
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val modifier = if (isCompact) {
                         Modifier.weight(1f)
                     } else {
                         Modifier
                     }
 
-                    MillenniumButton(
-                        modifier = modifier,
+                    SpotifyPlayPillButton(
+                        text = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description),
+                        isPlaying = isPlaying,
                         onClick = onPlay,
-                        loading = isPlayLoading) {
-                        AppIcon(
-                            imageVector = if (isPlaying) Iconsax.IconsaxPauseCircle else Iconsax.IconsaxPlayCircle2,
-                            contentDescription = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description))
-                        TextWithShimmer(text = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description))
-                    }
-                    MillenniumButton(
-                        modifier = modifier,
-                        onClick = onShufflePlay,
-                        loading = isShuffleLoading,
-                        style = MillenniumButtonStyle.Secondary
-                    ) {
-                        AppIcon(imageVector = Iconsax.IconsaxShuffle, contentDescription = stringResource(Res.string.collection_details_shuffle_play))
-                        TextWithShimmer(text = stringResource(Res.string.collection_details_shuffle))
-                    }
+                        modifier = modifier
+                    )
+                    SpotifyOutlineCircleIconButton(
+                        icon = Iconsax.SpotifyShuffleGlyph,
+                        contentDescription = stringResource(Res.string.collection_details_shuffle_play),
+                        onClick = onShufflePlay
+                    )
                 }
             }
         }
@@ -166,21 +186,19 @@ fun CollectionDetails(
                     onClick = onAddToQueue,
                     loading = isAddToQueueLoading,
                     style = MillenniumIconButtonStyle.Quiet) {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = Iconsax.IconsaxAddSquare,
                         contentDescription = stringResource(Res.string.player_add_to_queue_content_description)
                     )
                 }
-                if (showFollowButton || onEdit != null || extraActions != null) {
-                    MillenniumSeparator(modifier = Modifier.height(look.actionSeparatorHeight), vertical = true)
-                }
+                MillenniumSeparator(modifier = Modifier.height(24.dp), vertical = true)
                 if (showFollowButton) {
                     if (isFollowing) {
                         MillenniumIconButton(
                             onClick = onFollowClick,
                             loading = isFollowLoading,
                             style = MillenniumIconButtonStyle.Quiet) {
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = Iconsax.IconsaxHeart2,
                                 contentDescription = stringResource(Res.string.collection_details_unfollow))
                         }
@@ -189,7 +207,7 @@ fun CollectionDetails(
                             onClick = onFollowClick,
                             loading = isFollowLoading,
                             style = MillenniumIconButtonStyle.Quiet) {
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = Iconsax.IconsaxHeart,
                                 contentDescription = stringResource(Res.string.collection_details_follow),
                                 tint = AppTheme.colors.onSurfaceVariant)
@@ -197,11 +215,11 @@ fun CollectionDetails(
                     }
                 }
                 if (onEdit != null) {
-                    if (showFollowButton) MillenniumSeparator(modifier = Modifier.height(look.actionSeparatorHeight), vertical = true)
+                    MillenniumSeparator(modifier = Modifier.height(24.dp), vertical = true)
                     MillenniumIconButton(
                         onClick = onEdit,
                         style = MillenniumIconButtonStyle.Quiet) {
-                        AppIcon(
+                        MillenniumIcon(
                             imageVector = Iconsax.IconsaxEdit,
                             contentDescription = stringResource(Res.string.collection_details_edit_playlist))
                     }
@@ -213,40 +231,41 @@ fun CollectionDetails(
             Row(
                 modifier = Modifier.clickable(onClick = onOwnerClick),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(look.ownerSpacing)) {
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (ownerImageURL != null) {
                     AsyncImage(
                         model = ownerImageURL,
                         contentDescription = ownerName,
                         modifier = Modifier
-                            .size(look.ownerAvatarSize)
+                            .size(16.dp)
                             .clip(CircleShape)
                             .shimmerApply(),
                         contentScale = ContentScale.Crop)
                 } else {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = Iconsax.User,
                         contentDescription = ownerName,
                         modifier = Modifier
-                            .size(look.ownerAvatarSize)
+                            .size(16.dp)
                             .background(
-                                look.ownerPlaceholderBackground,
+                                AppTheme.colors.primaryContainer,
                                 CircleShape
                             )
                             .padding(6.dp),
-                        tint = look.ownerPlaceholderTint)
+                        tint = AppTheme.colors.onPrimaryContainer)
                 }
                 TextWithShimmer(
                     text = stringResource(Res.string.collection_details_by_owner, ownerName),
-                    style = look.ownerStyle)
+                    style = AppTheme.typography.labelSmall,
+                    color = AppTheme.colors.onSurfaceVariant)
             }
         }
 
         val artwork = @Composable {
             Box(
                 modifier = Modifier
-                    .size(if (isCompact) look.compactArtworkSize else look.artworkSize)
-                    .clip(artworkShape ?: look.artworkShape)
+                    .size(if (isCompact) 192.dp else 200.dp)
+                    .clip(artworkShape ?: RoundedCornerShape(4.dp))
                     .sharedElementOrNone(
                         key = sharedElementKey,
                         sharedTransitionScope = sharedTransitionScope,
@@ -265,16 +284,11 @@ fun CollectionDetails(
                         contentDescription = title,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop)
-                } else if (placeholderIcon != null) {
-                    AppIcon(
-                        imageVector = placeholderIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(if (isCompact) 40.dp else 56.dp),
-                        tint = AppTheme.colors.onSurfaceVariant)
                 } else {
                     Text(
                         text = title.take(1).ifBlank { "?" }.uppercase(),
-                        style = look.placeholderStyle)
+                        style = AppTheme.typography.displaySmall,
+                        color = AppTheme.colors.onSurfaceVariant)
                 }
             }
         }
@@ -283,60 +297,266 @@ fun CollectionDetails(
             Column {
                 TextWithShimmer(
                     text = title,
-                    style = if (isCompact) look.compactTitleStyle else look.titleStyle,
-                    maxLines = 1,
+                    style = if (isCompact) {
+                        AppTheme.typography.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    } else {
+                        AppTheme.typography.headlineLarge
+                    },
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
 
                 if (description.isNotBlank()) {
                     TextWithShimmer(
                         text = description,
-                        style = if (isCompact) look.compactDescriptionStyle else look.descriptionStyle,
+                        style = if (isCompact) {
+                            AppTheme.typography.bodyMedium.copy(fontSize = 13.sp)
+                        } else {
+                            AppTheme.typography.bodyMedium
+                        },
+                        color = AppTheme.colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
                 }
             }
         }
 
-        MillenniumCard(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = look.outerPadding),
-            contentPadding = PaddingValues(0.dp)) {
+                .padding(vertical = 8.dp)) {
             if (isCompact) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(look.compactPadding),
-                    verticalArrangement = Arrangement.spacedBy(look.compactSpacing)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(look.compactSpacing),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        artwork()
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(look.compactInfoSpacing)) {
-                            metadata()
-                            if (showOwner) ownerInfo()
-                            actions()
+                // Phone layout: full-bleed artwork with the title over it, then the
+                // description / owner / actions block, exactly like the Spotify app.
+                Column(Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(340.dp),
+                        contentAlignment = Alignment.BottomStart) {
+                        if (imageModel != null || imageURL.isNotBlank()) {
+                            androidx.compose.foundation.Image(
+                                painter = headerPainter,
+                                contentDescription = title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop)
+                        } else if (imageResource != null) {
+                            androidx.compose.foundation.Image(
+                                painter = painterResource(imageResource),
+                                contentDescription = title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop)
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color(0xFF2A2A2A)))
+                        }
+                        // Scrim keeps the oversized title legible over any artwork
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        0.45f to Color.Transparent,
+                                        1f to Color(0xFF121212))))
+                        Text(
+                            text = title,
+                            style = AppTheme.typography.headlineLarge.copy(
+                                fontSize = 40.sp,
+                                lineHeight = 44.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(
+                                start = 16.dp,
+                                end = 16.dp,
+                                bottom = 12.dp))
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (description.isNotBlank()) {
+                            Text(
+                                text = description,
+                                style = AppTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                                color = SpotifyTokens.Muted,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis)
+                        }
+                        if (showOwner) {
+                            if (ownerName.trim().equals("Spotify", ignoreCase = true)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    MillenniumIcon(
+                                        imageVector = Iconsax.SpotifyLogo,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = SpotifyTokens.Green)
+                                    Text(
+                                        text = stringResource(Res.string.collection_details_spotify_verified),
+                                        style = AppTheme.typography.bodyMedium.copy(
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.SemiBold),
+                                        color = SpotifyTokens.Green,
+                                        maxLines = 1)
+                                }
+                            } else {
+                                Text(
+                                    text = ownerName,
+                                    style = AppTheme.typography.bodyMedium.copy(
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold),
+                                    color = Color.White,
+                                    maxLines = 1)
+                            }
+                        }
+                        if (!statsText.isNullOrBlank()) {
+                            Text(
+                                text = statsText,
+                                style = AppTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                color = SpotifyTokens.Muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .width(40.dp)
+                                    .height(52.dp)
+                                    .clip(artworkShape ?: RoundedCornerShape(4.dp))
+                                    .border(
+                                        1.dp,
+                                        Color.White.copy(alpha = 0.22f),
+                                        artworkShape ?: RoundedCornerShape(4.dp))
+                                    .clickable(onClick = onPlay),
+                                contentAlignment = Alignment.Center) {
+                                if (imageModel != null || imageURL.isNotBlank()) {
+                                    androidx.compose.foundation.Image(
+                                        painter = headerPainter,
+                                        contentDescription = title,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop)
+                                } else if (imageResource != null) {
+                                    androidx.compose.foundation.Image(
+                                        painter = painterResource(imageResource),
+                                        contentDescription = title,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop)
+                                }
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            if (showFollowButton) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .then(
+                                            if (isFollowing) {
+                                                Modifier.background(SpotifyTokens.Green)
+                                            } else {
+                                                Modifier.border(1.dp, SpotifyTokens.Outline, CircleShape)
+                                            }
+                                        )
+                                        .clickable(onClick = onFollowClick),
+                                    contentAlignment = Alignment.Center) {
+                                    MillenniumIcon(
+                                        imageVector = if (isFollowing) Iconsax.SpotifyCheck else Iconsax.SpotifyPlusGlyph,
+                                        contentDescription = stringResource(
+                                            if (isFollowing) {
+                                                Res.string.collection_details_unfollow
+                                            } else {
+                                                Res.string.collection_details_follow
+                                            }),
+                                        modifier = Modifier.size(22.dp),
+                                        tint = if (isFollowing) SpotifyTokens.Base else Color.White)
+                                }
+                                Spacer(Modifier.width(10.dp))
+                            }
+                            if (onDownload != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .border(1.dp, SpotifyTokens.Outline, CircleShape)
+                                        .clickable(onClick = onDownload),
+                                    contentAlignment = Alignment.Center) {
+                                    MillenniumIcon(
+                                        imageVector = Iconsax.SpotifyDownload,
+                                        contentDescription = stringResource(Res.string.player_download),
+                                        modifier = Modifier.size(22.dp),
+                                        tint = Color.White)
+                                }
+                                Spacer(Modifier.width(10.dp))
+                            }
+                            if (onShare != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .clickable(onClick = onShare),
+                                    contentAlignment = Alignment.Center) {
+                                    MillenniumIcon(
+                                        imageVector = Iconsax.SpotifyShareGlyph,
+                                        contentDescription = stringResource(Res.string.track_options_share),
+                                        modifier = Modifier.size(22.dp),
+                                        tint = Color.White)
+                                }
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .clickable(onClick = onShufflePlay),
+                                contentAlignment = Alignment.Center) {
+                                MillenniumIcon(
+                                    imageVector = Iconsax.SpotifyShuffleGlyph,
+                                    contentDescription = stringResource(Res.string.collection_details_shuffle_play),
+                                    modifier = Modifier.size(24.dp),
+                                    tint = SpotifyTokens.Green)
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(CircleShape)
+                                    .background(SpotifyTokens.Green)
+                                    .clickable(onClick = onPlay),
+                                contentAlignment = Alignment.Center) {
+                                MillenniumIcon(
+                                    imageVector = if (isPlaying) Iconsax.SpotifyPause else Iconsax.SpotifyPlay,
+                                    contentDescription = stringResource(
+                                        if (isPlaying) {
+                                            Res.string.player_pause_content_description
+                                        } else {
+                                            Res.string.player_play_content_description
+                                        }),
+                                    modifier = Modifier.size(24.dp),
+                                    tint = Color.Black)
+                            }
                         }
                     }
-                    playPauseButton()
                 }
             } else {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(look.padding),
-                    horizontalArrangement = Arrangement.spacedBy(look.spacing),
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.Top) {
                     artwork()
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(look.infoSpacing)) {
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         metadata()
-                        if (showOwner) ownerInfo()
+                        ownerInfo()
                         actions()
                         playPauseButton()
                     }

@@ -18,8 +18,7 @@
 package org.spotube.spotube.modules.shell
 
 
-import org.spotube.spotube.core.ui.theming.appBackground
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -36,11 +35,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -50,24 +48,27 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 
 import org.spotube.spotube.core.ui.theming.AppTheme
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.PlayersSlots
+import org.spotube.spotube.modules.shell.output.AudioOutputButton
 import org.spotube.millennium.composables.MillenniumSnackbarHost
 import org.spotube.millennium.composables.MillenniumSnackbarHostState
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumModalBottomSheet
 import org.spotube.millennium.composables.MillenniumCard
-import org.spotube.millennium.composables.MillenniumSlider
 import org.spotube.millennium.theme.MillenniumTheme
+import org.spotube.millennium.theme.millenniumPanelBrush
 import org.spotube.millennium.theme.millenniumSurface
+import com.composeunstyled.AnchorAlignment
+import com.composeunstyled.AnchorSide
 import com.composeunstyled.SheetDetent
 import com.composeunstyled.rememberModalBottomSheetState
 
 import com.composeunstyled.Text
 import com.composeunstyled.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -79,26 +80,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
 import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
-import com.composeunstyled.AnchorAlignment
-import com.composeunstyled.AnchorSide
-import org.spotube.spotube.modules.shell.output.AudioOutputButton
 import org.spotube.spotube.core.audioplayer.LoopState
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.core.jam.JamRole
 import org.spotube.spotube.core.jam.JamRoomService
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
-import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
+import org.spotube.spotube.core.share.ShareService
+import org.spotube.spotube.core.ui.component.spotify.SpotifyCircleAddButton
+import org.spotube.spotube.core.ui.component.spotify.SpotifyBufferingIndicator
+import org.spotube.spotube.core.ui.component.spotify.SpotifyExplicitBadge
+import org.spotube.spotube.core.ui.component.spotify.SpotifyPlayerAction
+import org.spotube.spotube.core.ui.component.spotify.SpotifySeekBar
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
+import org.spotube.spotube.core.ui.component.spotify.spotifyPlayerTintBrush
+import org.spotube.spotube.core.ui.media.rememberDominantColor
 import org.spotube.spotube.modules.downloads.DownloadProgressIcon
 import org.spotube.spotube.modules.downloads.DownloadStatus
 import org.spotube.spotube.modules.downloads.DownloadsViewModel
@@ -107,25 +118,10 @@ import org.spotube.spotube.modules.lyrics.SyncedLyricsList
 import org.spotube.spotube.modules.saved_tracks.SAVED_TRACKS_COLLECTION_ID
 import org.spotube.spotube.modules.saved_tracks.SavedTracksViewModel
 import org.spotube.spotube.resources.iconsax.Iconsax
-import org.spotube.spotube.resources.iconsax.Iconsax3DotsMore
-import org.spotube.spotube.resources.iconsax.IconsaxArrowDown4
 import org.spotube.spotube.resources.iconsax.IconsaxArrowSquareUp
 import org.spotube.spotube.resources.iconsax.IconsaxCd
-import org.spotube.spotube.resources.iconsax.IconsaxCheckCircle
-import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
-import org.spotube.spotube.resources.iconsax.IconsaxDirectboxReceive
-import org.spotube.spotube.resources.iconsax.IconsaxMusicFilter
-import org.spotube.spotube.resources.iconsax.IconsaxNext
-import org.spotube.spotube.resources.iconsax.IconsaxPause
-import org.spotube.spotube.resources.iconsax.IconsaxPlay
-import org.spotube.spotube.resources.iconsax.IconsaxPrevious
-import org.spotube.spotube.resources.iconsax.IconsaxRefreshRight
-import org.spotube.spotube.resources.iconsax.IconsaxRepeatMusic
-import org.spotube.spotube.resources.iconsax.IconsaxRepeateMusic
-import org.spotube.spotube.resources.iconsax.IconsaxRepeateOne
-import org.spotube.spotube.resources.iconsax.IconsaxShuffle
-import org.spotube.spotube.resources.iconsax.InconsaxClock
 import org.spotube.spotube.resources.iconsax.IconsaxVerticalSetting
+import org.spotube.spotube.resources.iconsax.InconsaxClock
 import org.spotube.spotube.resources.iconsax.SwapHorizontal2
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -137,22 +133,20 @@ import org.spotube.spotube.core.i18n.getString
 import org.jetbrains.compose.resources.stringResource
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.downloads_status_cancelled
-import spotube.composeapp.generated.resources.downloads_status_downloading
 import spotube.composeapp.generated.resources.downloads_status_failed
-import spotube.composeapp.generated.resources.downloads_status_failed_error
 import spotube.composeapp.generated.resources.downloads_status_queued
+import spotube.composeapp.generated.resources.explicit_label
 import spotube.composeapp.generated.resources.player_alternative_source
 import spotube.composeapp.generated.resources.player_collapse_content_description
 import spotube.composeapp.generated.resources.player_disable_shuffle_content_description
 import spotube.composeapp.generated.resources.player_download
 import spotube.composeapp.generated.resources.player_download_already_downloaded
-import spotube.composeapp.generated.resources.player_download_completed
-import spotube.composeapp.generated.resources.player_download_in_progress
 import spotube.composeapp.generated.resources.player_download_retrying
 import spotube.composeapp.generated.resources.player_download_started
 import spotube.composeapp.generated.resources.player_download_status_downloaded
 import spotube.composeapp.generated.resources.player_download_status_downloading
 import spotube.composeapp.generated.resources.player_enable_shuffle_content_description
+import spotube.composeapp.generated.resources.player_equalizer
 import spotube.composeapp.generated.resources.player_expand_lyrics_content_description
 import spotube.composeapp.generated.resources.player_go_to_album
 import spotube.composeapp.generated.resources.player_loop_mode_all
@@ -167,9 +161,9 @@ import spotube.composeapp.generated.resources.player_play_content_description
 import spotube.composeapp.generated.resources.player_previous_content_description
 import spotube.composeapp.generated.resources.player_seek_label
 import spotube.composeapp.generated.resources.player_sleep_timer
-import spotube.composeapp.generated.resources.player_equalizer
 import spotube.composeapp.generated.resources.player_track_details
 import spotube.composeapp.generated.resources.queue_title
+import spotube.composeapp.generated.resources.track_options_share
 
 // The expanded player on small screens
 // on the top left it has a angle/chevron down that can be used to collapse the player back to the
@@ -204,6 +198,11 @@ fun AppExpandedPlayer(
         parameters = { parametersOf() }
     )
 ) {
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = true,
+        onBackCompleted = onCollapse
+    )
     val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
     val jamRoomService: JamRoomService = koinInject()
     val isJamGuest by jamRoomService.role
@@ -212,8 +211,8 @@ fun AppExpandedPlayer(
     val scope = rememberCoroutineScope()
     val downloadsViewModel: DownloadsViewModel = koinViewModel()
     val navigationCommands: NavigationCommands = koinInject()
-    // What the player shows: during a crossfade's first half, still the outgoing track.
-    val currentEntry = playerUiState.currentQueueEntry
+    val currentEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle()
+    val shareService: ShareService = koinInject()
     val playerOptionsUiState by playerOptionsViewModel.uiState.collectAsStateWithLifecycle()
     val currentTrack = remember(currentEntry) {
         (currentEntry as? QueueEntry.StreamingTrack)?.track
@@ -221,37 +220,22 @@ fun AppExpandedPlayer(
     val downloads by downloadsViewModel.downloads.collectAsStateWithLifecycle()
     val currentDownload = remember(currentTrack, downloads) {
         currentTrack?.let { t ->
-            downloads.firstOrNull { it.track?.id == t.id }
+            downloads.lastOrNull { it.track?.id == t.id }
         }
     }
     val snackbarHostState = remember { MillenniumSnackbarHostState() }
-    var previousDownloadStatus by remember(currentTrack?.id) {
-        mutableStateOf(currentDownload?.status)
-    }
     val albumArtModifier =
         rememberSharedAlbumArtModifier(sharedTransitionScope, animatedVisibilityScope)
     val coverModel = playerUiState.coverModel
+    val coverPainter = rememberAsyncImagePainter(model = coverModel)
+    val coverDominant = rememberDominantColor(
+        (coverPainter.state as? AsyncImagePainter.State.Success)?.result?.image
+    )
     var isSeeking by remember { mutableStateOf(false) }
     var seekProgress by remember { mutableFloatStateOf(playerUiState.progress) }
     val moreOptionsSheetState = rememberModalBottomSheetState(
-        initialDetent = SheetDetent.Hidden,
-        detents = listOf(SheetDetent.Hidden, SheetDetent.FullyExpanded)
+        initialDetent = SheetDetent.FullyExpanded
     )
-    var moreOptionsWasExpanded by remember { mutableStateOf(false) }
-    LaunchedEffect(playerOptionsUiState.isMoreOptionsSheetOpen) {
-        moreOptionsSheetState.targetDetent =
-            if (playerOptionsUiState.isMoreOptionsSheetOpen) SheetDetent.FullyExpanded else SheetDetent.Hidden
-    }
-    LaunchedEffect(moreOptionsSheetState.currentDetent) {
-        if (moreOptionsSheetState.currentDetent != SheetDetent.Hidden) {
-            moreOptionsWasExpanded = true
-        } else if (moreOptionsWasExpanded) {
-            moreOptionsWasExpanded = false
-            if (playerOptionsUiState.isMoreOptionsSheetOpen) {
-                playerOptionsViewModel.dismissMoreOptionsSheet()
-            }
-        }
-    }
 
     PlayerOptionDialogs(viewModel = playerOptionsViewModel)
 
@@ -316,156 +300,134 @@ fun AppExpandedPlayer(
         }
     }
 
-    LaunchedEffect(currentTrack?.id, currentDownload?.status) {
-        val status = currentDownload?.status ?: return@LaunchedEffect
-        if (status == previousDownloadStatus) return@LaunchedEffect
-        previousDownloadStatus = status
-        when (status) {
-            DownloadStatus.Completed -> snackbarHostState.showSnackbar(
-                getString(Res.string.player_download_completed, currentTrack?.title.orEmpty())
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                spotifyPlayerTintBrush(
+                    currentTrack?.album?.id ?: currentTrack?.id ?: playerUiState.title,
+                    coverDominant
+                )
             )
-            is DownloadStatus.Failed -> snackbarHostState.showSnackbar(
-                getString(Res.string.downloads_status_failed_error, currentDownload.errorMessage ?: status.error)
-            )
-            else -> Unit
-        }
-    }
-
-    Box(modifier = modifier.fillMaxSize().appBackground()) {
-        MillenniumModalBottomSheet(
-            state = moreOptionsSheetState,
-            modifier = Modifier.statusBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
-            contentSpacing = 4.dp
-        ) {
-            // Grid of Options
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding()
+    ) {
+        if (playerOptionsUiState.isMoreOptionsSheetOpen) {
+            MillenniumModalBottomSheet(
+                state = moreOptionsSheetState,
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+                contentSpacing = 4.dp
             ) {
-                    item {
-                        OptionTile(
-                            icon = Iconsax.SwapHorizontal2,
-                            label = stringResource(Res.string.player_alternative_source),
-                            onClick = {
-                                playerOptionsViewModel.dismissMoreOptionsSheet()
-                                onAlternativeSource()
-                            })
-                    }
-                    item {
-                        val download = currentDownload
-                        val status = download?.status
-                        val statusLabel = when (status) {
-                            is DownloadStatus.Completed -> stringResource(Res.string.player_download_status_downloaded)
-                            is DownloadStatus.Failed -> if (download.errorMessage != null) {
-                                stringResource(Res.string.downloads_status_failed_error, download.errorMessage)
-                            } else stringResource(Res.string.downloads_status_failed)
-                            is DownloadStatus.Cancelled -> stringResource(Res.string.downloads_status_cancelled)
-                            is DownloadStatus.Queued -> stringResource(Res.string.downloads_status_queued)
-                            is DownloadStatus.Downloading -> stringResource(
-                                Res.string.downloads_status_downloading,
-                                (download.progress.coerceIn(0f, 1f) * 100).toInt()
-                            )
-                            null -> stringResource(Res.string.player_download)
-                        }
-                        DownloadOptionTile(
-                            track = currentTrack,
-                            status = status,
-                            statusLabel = statusLabel,
-                            onClick = {
-                                when (status) {
-                                    DownloadStatus.Completed -> scope.launch {
+                // Grid of Options
+                val download = currentDownload
+                val status = download?.status
+                val statusLabel = when (status) {
+                    is DownloadStatus.Completed -> stringResource(Res.string.player_download_status_downloaded)
+                    is DownloadStatus.Failed -> stringResource(Res.string.downloads_status_failed)
+                    is DownloadStatus.Cancelled -> stringResource(Res.string.downloads_status_cancelled)
+                    is DownloadStatus.Queued -> stringResource(Res.string.downloads_status_queued)
+                    is DownloadStatus.Downloading -> stringResource(Res.string.player_download_status_downloading)
+                    null -> null
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    PlayerOptionRow(
+                        icon = Iconsax.SwapHorizontal2,
+                        label = stringResource(Res.string.player_alternative_source),
+                        onClick = {
+                            playerOptionsViewModel.dismissMoreOptionsSheet()
+                            onAlternativeSource()
+                        })
+                    PlayerOptionRow(
+                        icon = if (status is DownloadStatus.Completed) Iconsax.SpotifyCheck else Iconsax.SpotifyDownload,
+                        label = stringResource(Res.string.player_download),
+                        trailing = statusLabel,
+                        tint = when (status) {
+                            is DownloadStatus.Completed -> SpotifyTokens.Green
+                            is DownloadStatus.Failed -> AppTheme.colors.error
+                            else -> Color.White
+                        },
+                        onClick = {
+                            playerOptionsViewModel.dismissMoreOptionsSheet()
+                            when (status) {
+                                is DownloadStatus.Completed -> {
+                                    scope.launch {
                                         snackbarHostState.showSnackbar(getString(Res.string.player_download_already_downloaded))
                                     }
+                                }
 
-                                    is DownloadStatus.Failed, DownloadStatus.Cancelled -> {
-                                        downloadsViewModel.retry(download.id)
+                                is DownloadStatus.Failed, is DownloadStatus.Cancelled -> {
+                                    download?.let { downloadsViewModel.retry(it.id) }
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(getString(Res.string.player_download_retrying))
+                                    }
+                                }
+
+                                is DownloadStatus.Downloading, is DownloadStatus.Queued -> {}
+
+                                null -> {
+                                    val track = currentTrack
+                                    if (track != null) {
+                                        downloadsViewModel.downloadTrack(track)
                                         scope.launch {
-                                            snackbarHostState.showSnackbar(getString(Res.string.player_download_retrying))
-                                        }
-                                    }
-
-                                    is DownloadStatus.Downloading, DownloadStatus.Queued -> scope.launch {
-                                        snackbarHostState.showSnackbar(getString(Res.string.player_download_in_progress))
-                                    }
-
-                                    null -> {
-                                        val track = currentTrack
-                                        if (track != null) {
-                                            downloadsViewModel.downloadTrack(track)
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar(
-                                                    message = getString(Res.string.player_download_started, track.title)
-                                                )
-                                            }
+                                            snackbarHostState.showSnackbar(
+                                                message = getString(Res.string.player_download_started, track.title)
+                                            )
                                         }
                                     }
                                 }
-                                onDownloadTrack()
                             }
-                        )
-                    }
-                    item {
-                        OptionTile(
-                            icon = Iconsax.InconsaxClock,
-                            label = stringResource(Res.string.player_sleep_timer),
-                            onClick = {
-                                playerOptionsViewModel.dismissMoreOptionsSheet()
-                                playerOptionsViewModel.showSleepTimerDialog()
-                                onSleepTimer()
-                            })
-                    }
-                    item {
-                        OptionTile(
-                            icon = Iconsax.IconsaxVerticalSetting,
-                            label = stringResource(Res.string.player_equalizer),
-                            onClick = {
-                                playerOptionsViewModel.dismissMoreOptionsSheet()
-                                playerOptionsViewModel.showEqualizer()
-                            })
-                    }
-                    item {
-                        OptionTile(
-                            icon = Iconsax.IconsaxCd,
-                            label = stringResource(Res.string.player_go_to_album),
-                            onClick = {
-                                playerOptionsViewModel.dismissMoreOptionsSheet()
-                                val albumId = currentTrack?.album?.id
-                                if (albumId != null) {
-                                    navigationCommands.navigateTo(Routes.Album(albumId))
-                                    onCollapse()
-                                }
-                                onGoToAlbum()
-                            })
-                    }
-                    item {
-                        OptionTile(
-                            icon = Iconsax.Iconsax3DotsMore,
-                            label = stringResource(Res.string.player_track_details),
-                            onClick = {
-                                playerOptionsViewModel.dismissMoreOptionsSheet()
-                                playerOptionsViewModel.showTrackDetails()
-                            })
-                    }
+                            onDownloadTrack()
+                        })
+                    PlayerOptionRow(
+                        icon = Iconsax.IconsaxVerticalSetting,
+                        label = stringResource(Res.string.player_equalizer),
+                        onClick = {
+                            playerOptionsViewModel.dismissMoreOptionsSheet()
+                            playerOptionsViewModel.showEqualizer()
+                        })
+                    PlayerOptionRow(
+                        icon = Iconsax.InconsaxClock,
+                        label = stringResource(Res.string.player_sleep_timer),
+                        onClick = {
+                            playerOptionsViewModel.dismissMoreOptionsSheet()
+                            playerOptionsViewModel.showSleepTimerDialog()
+                            onSleepTimer()
+                        })
+                    PlayerOptionRow(
+                        icon = Iconsax.IconsaxCd,
+                        label = stringResource(Res.string.player_go_to_album),
+                        onClick = {
+                            playerOptionsViewModel.dismissMoreOptionsSheet()
+                            val albumId = currentTrack?.album?.id
+                            if (albumId != null) {
+                                navigationCommands.navigateTo(Routes.Album(albumId))
+                                onCollapse()
+                            }
+                            onGoToAlbum()
+                        })
+                    PlayerOptionRow(
+                        icon = Iconsax.SpotifyMoreVertical,
+                        label = stringResource(Res.string.player_track_details),
+                        onClick = {
+                            playerOptionsViewModel.dismissMoreOptionsSheet()
+                            playerOptionsViewModel.showTrackDetails()
+                        })
                 }
             }
+        }
 
-        val root = AppComponents.slot(PlayersSlots.ExpandedPlayerRoot)[AppState.Default]
-        val art = AppComponents.slot(PlayersSlots.ExpandedPlayerArtwork)[AppState.Default]
-        val info = AppComponents.slot(PlayersSlots.ExpandedPlayerInfo)[AppState.Default]
-        val transport = AppComponents.slot(PlayersSlots.ExpandedPlayerTransport)[AppState.Default]
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState())
-                .padding(root.contentPadding),
+                .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(root.topSpacing))
+            Spacer(modifier = Modifier.height(4.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -475,43 +437,43 @@ fun AppExpandedPlayer(
                     onClick = onCollapse,
                     style = MillenniumIconButtonStyle.Quiet
                 ) {
-                    AppIcon(
-                        Iconsax.IconsaxArrowDown4,
+                    MillenniumIcon(
+                        Iconsax.SpotifyChevronDown,
                         contentDescription = stringResource(Res.string.player_collapse_content_description)
                     )
                 }
                 Text(
                     text = stringResource(Res.string.player_now_playing),
-                    style = root.headerStyle,
+                    style = AppTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     maxLines = 1
                 )
-                AudioOutputButton(side = AnchorSide.Bottom, alignment = AnchorAlignment.End)
+                AudioOutputButton(side = AnchorSide.Top, alignment = AnchorAlignment.End)
                 MillenniumIconButton(
                     onClick = playerOptionsViewModel::showMoreOptionsSheet,
                     style = MillenniumIconButtonStyle.Quiet
                 ) {
-                    AppIcon(Iconsax.Iconsax3DotsMore, contentDescription = stringResource(Res.string.player_options_content_description))
+                    MillenniumIcon(Iconsax.SpotifyMoreVertical, contentDescription = stringResource(Res.string.player_options_content_description))
                 }
             }
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(art.padding),
+                    .padding(top = 20.dp, bottom = 24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(art.widthFraction)
+                        .fillMaxWidth()
                         .aspectRatio(1f)
                         .then(albumArtModifier)
-                        .clip(art.shape)
-                        .background(art.background)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(AppTheme.colors.surfaceContainerHighest)
                 ) {
-                    AsyncImage(
-                        model = coverModel,
+                    androidx.compose.foundation.Image(
+                        painter = coverPainter,
                         contentDescription = playerUiState.title,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -522,47 +484,61 @@ fun AppExpandedPlayer(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(info.rowPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = playerUiState.title,
+                            style = AppTheme.typography.headlineSmall.copy(
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        SpotifyCircleAddButton(
+                            contentDescription = stringResource(Res.string.player_options_content_description),
+                            onClick = playerOptionsViewModel::showMoreOptionsSheet
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (currentTrack?.explicit == true) {
+                            SpotifyExplicitBadge(label = stringResource(Res.string.explicit_label))
+                        }
+                        PlayerArtistsText(
+                            artists = playerUiState.artistList,
+                            onArtistClick = { artistId ->
+                                navigationCommands.navigateTo(Routes.Artist(artistId))
+                                // The page opens beneath the player, so get out of the way
+                                onCollapse()
+                            },
+                            style = AppTheme.typography.bodyLarge,
+                            color = Color.White,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
                 PlayerHeartButton(
                     audioPlayerQueue = audioPlayerQueue,
                     savedTracksViewModel = savedTracksViewModel
                 )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = playerUiState.title,
-                        style = info.titleStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
-                    )
-                    PlayerArtistsText(
-                        artists = playerUiState.artistList,
-                        onArtistClick = { artistId ->
-                            navigationCommands.navigateTo(Routes.Artist(artistId))
-                            // The page opens beneath the player, so get out of the way
-                            onCollapse()
-                        },
-                        style = info.artistStyle,
-                        color = info.artistStyle.color,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                MillenniumIconButton(
-                    onClick = onQueue,
-                    style = MillenniumIconButtonStyle.Secondary
-                ) {
-                    AppIcon(Iconsax.IconsaxMusicFilter, contentDescription = stringResource(Res.string.queue_title))
-                }
             }
 
-            Column(modifier = Modifier.padding(transport.seekPadding)) {
-                MillenniumSlider(
+            Column(modifier = Modifier.padding(top = 20.dp)) {
+                SpotifySeekBar(
                     value = seekProgress,
                     onValueChange = {
                         seekProgress = it
@@ -573,29 +549,30 @@ fun AppExpandedPlayer(
                         onSeekFinished()
                     },
                     enabled = playerUiState.seekDuration.inWholeMilliseconds > 0L,
-                    label = stringResource(Res.string.player_seek_label),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(transport.timePadding),
+                        .padding(top = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = formatPlayerTime(playerUiState.position),
-                        style = transport.timeStyle
+                        style = AppTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                        color = SpotifyTokens.Muted
                     )
                     Text(
                         text = formatPlayerTime(playerUiState.displayDuration),
-                        style = transport.timeStyle
+                        style = AppTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                        color = SpotifyTokens.Muted
                     )
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(transport.controlsPadding),
+                        .padding(top = 16.dp, bottom = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -604,10 +581,14 @@ fun AppExpandedPlayer(
                         enabled = !isJamGuest,
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        AppIcon(
-                            Iconsax.IconsaxShuffle,
+                        MillenniumIcon(
+                            Iconsax.SpotifyShuffleGlyph,
                             contentDescription = stringResource(if (playerUiState.isShuffling) Res.string.player_disable_shuffle_content_description else Res.string.player_enable_shuffle_content_description),
-                            tint = if (playerUiState.isShuffling) transport.activeTint else transport.inactiveTint
+                            tint = if (playerUiState.isShuffling) {
+                                AppTheme.colors.primary
+                            } else {
+                                AppTheme.colors.onSurfaceVariant
+                            }
                         )
                     }
                     MillenniumIconButton(
@@ -615,39 +596,51 @@ fun AppExpandedPlayer(
                         enabled = !isJamGuest,
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        AppIcon(Iconsax.IconsaxPrevious, contentDescription = stringResource(Res.string.player_previous_content_description))
+                        MillenniumIcon(Iconsax.SpotifySkipBackGlyph, contentDescription = stringResource(Res.string.player_previous_content_description))
                     }
-                    MillenniumIconButton(
-                        onClick = ::onPlayPause,
-                        style = MillenniumIconButtonStyle.Primary
+                    Box(
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .clickable(onClick = ::onPlayPause),
+                        contentAlignment = Alignment.Center
                     ) {
-                        AppIcon(
-                            if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                            contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
-                            modifier = Modifier.size(transport.playIconSize),
-                            tint = LocalTextStyle.current.color
-                        )
+                        if (playerUiState.playerState == PlayerState.BUFFERING) {
+                            SpotifyBufferingIndicator(size = 28.dp, color = Color.Black)
+                        } else {
+                            MillenniumIcon(
+                                if (playerUiState.isPlaying) Iconsax.SpotifyPause else Iconsax.SpotifyPlay,
+                                contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
+                                modifier = Modifier.size(30.dp),
+                                tint = Color.Black
+                            )
+                        }
                     }
                     MillenniumIconButton(
                         onClick = ::onSkipNext,
                         enabled = !isJamGuest,
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        AppIcon(Iconsax.IconsaxNext, contentDescription = stringResource(Res.string.player_next_content_description))
+                        MillenniumIcon(Iconsax.SpotifySkipNextGlyph, contentDescription = stringResource(Res.string.player_next_content_description))
                     }
                     MillenniumIconButton(
                         onClick = ::onLoopToggle,
                         enabled = !isJamGuest,
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        AppIcon(
+                        MillenniumIcon(
                             imageVector = when (playerUiState.loopState) {
-                                LoopState.NONE -> Iconsax.IconsaxRepeateMusic
-                                LoopState.ONE -> Iconsax.IconsaxRepeateOne
-                                LoopState.ALL -> Iconsax.IconsaxRepeatMusic
+                                LoopState.NONE -> Iconsax.SpotifyRepeatOnceGlyph
+                                LoopState.ONE -> Iconsax.SpotifyRepeatOnceGlyph
+                                LoopState.ALL -> Iconsax.SpotifyRepeatGlyph
                             },
                             contentDescription = stringResource(when (playerUiState.loopState) { LoopState.NONE -> Res.string.player_loop_mode_none; LoopState.ONE -> Res.string.player_loop_mode_one; LoopState.ALL -> Res.string.player_loop_mode_all }),
-                            tint = if (playerUiState.loopState == LoopState.NONE) transport.inactiveTint else transport.activeTint
+                            tint = if (playerUiState.loopState == LoopState.NONE) {
+                                AppTheme.colors.onSurfaceVariant
+                            } else {
+                                AppTheme.colors.primary
+                            }
                         )
                     }
                 }
@@ -656,9 +649,39 @@ fun AppExpandedPlayer(
             LyricsPreviewCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(AppComponents.slot(PlayersSlots.ExpandedPlayerLyrics)[AppState.Default].outerPadding),
+                    .padding(bottom = 16.dp),
                 onExpand = onExpandLyrics
             )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SpotifyPlayerAction(
+                    icon = Iconsax.SpotifyLyrics,
+                    label = stringResource(Res.string.player_lyrics),
+                    onClick = onExpandLyrics
+                )
+                SpotifyPlayerAction(
+                    icon = Iconsax.SpotifyShareGlyph,
+                    label = stringResource(Res.string.track_options_share),
+                    onClick = {
+                        val track = currentTrack
+                        val uri = track?.externalUri
+                        if (track != null && uri != null) {
+                            shareService.share(uri, track.title)
+                        }
+                    }
+                )
+                SpotifyPlayerAction(
+                    icon = Iconsax.SpotifyQueueGlyph,
+                    label = stringResource(Res.string.queue_title),
+                    onClick = onQueue
+                )
+            }
         }
 
         MillenniumSnackbarHost(
@@ -695,12 +718,11 @@ private fun LyricsPreviewCard(
     val isLoading = uiState.isLoading
     if (syncedLyrics.isEmpty() || isLoading) return
 
-    val lyrics = AppComponents.slot(PlayersSlots.ExpandedPlayerLyrics)[AppState.Default]
     MillenniumCard(
         modifier = modifier.clickable(onClick = onExpand),
-        contentPadding = lyrics.contentPadding,
-        contentSpacing = lyrics.contentSpacing,
-        shadowElevation = lyrics.shadowElevation
+        contentPadding = PaddingValues(12.dp),
+        contentSpacing = 8.dp,
+        shadowElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -709,16 +731,17 @@ private fun LyricsPreviewCard(
         ) {
             Text(
                 text = stringResource(Res.string.player_lyrics),
-                style = lyrics.titleStyle
+                style = AppTheme.typography.labelMedium,
+                color = MillenniumTheme.colors.muted
             )
             MillenniumIconButton(
                 onClick = onExpand,
                 style = MillenniumIconButtonStyle.Quiet
             ) {
-                AppIcon(
+                MillenniumIcon(
                     Iconsax.IconsaxArrowSquareUp,
                     contentDescription = stringResource(Res.string.player_expand_lyrics_content_description),
-                    tint = lyrics.iconTint
+                    tint = MillenniumTheme.colors.muted
                 )
             }
         }
@@ -729,107 +752,50 @@ private fun LyricsPreviewCard(
             currentIndex = uiState.currentIndex,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(lyrics.previewHeight)
+                .height(120.dp)
         )
     }
 }
 
 @Composable
-private fun OptionTile(
+private fun PlayerOptionRow(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    trailing: String? = null,
+    tint: Color = Color.White
 ) {
-    val tile = AppComponents.slot(PlayersSlots.ExpandedPlayerOptionTile)[AppState.Default]
-    MillenniumCard(
+    Row(
         modifier = modifier
-            .aspectRatio(1f)
-            .clickable(onClick = onClick),
-        contentPadding = tile.contentPadding
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                AppIcon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    modifier = Modifier.size(tile.iconSize),
-                    tint = tile.iconTint
-                )
-                Spacer(modifier = Modifier.height(tile.spacing))
-                Text(
-                    text = label,
-                    style = tile.labelStyle,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DownloadOptionTile(
-    track: MetadataTrack?,
-    status: DownloadStatus?,
-    statusLabel: String,
-    onClick: () -> Unit
-) {
-    val tile = AppComponents.slot(PlayersSlots.ExpandedPlayerOptionTile)[AppState.Default]
-    val icon = when (status) {
-        DownloadStatus.Completed -> Iconsax.IconsaxCheckCircle
-        is DownloadStatus.Failed -> Iconsax.IconsaxCloseSquare
-        DownloadStatus.Cancelled -> Iconsax.IconsaxRefreshRight
-        DownloadStatus.Queued -> Iconsax.InconsaxClock
-        DownloadStatus.Downloading, null -> Iconsax.IconsaxDirectboxReceive
-    }
-    val statusTint = when (status) {
-        DownloadStatus.Completed -> AppTheme.colors.primary
-        is DownloadStatus.Failed -> AppTheme.colors.error
-        else -> tile.iconTint
-    }
-
-    MillenniumCard(
-        modifier = Modifier.aspectRatio(1f).clickable(onClick = onClick),
-        contentPadding = tile.contentPadding
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                if (status is DownloadStatus.Downloading) {
-                    DownloadProgressIcon(
-                        track = track,
-                        icon = icon,
-                        contentDescription = statusLabel,
-                        modifier = Modifier.size(tile.iconSize),
-                        size = tile.iconSize,
-                        tint = statusTint,
-                        progressTint = AppTheme.colors.primary
-                    )
-                } else {
-                    AppIcon(
-                        imageVector = icon,
-                        contentDescription = statusLabel,
-                        modifier = Modifier.size(tile.iconSize),
-                        tint = statusTint
-                    )
-                }
-                Spacer(modifier = Modifier.height(tile.spacing))
-                Text(
-                    text = statusLabel,
-                    style = tile.labelStyle,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (status is DownloadStatus.Failed) AppTheme.colors.error else AppTheme.colors.onSurface
-                )
-            }
+        MillenniumIcon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = tint
+        )
+        Text(
+            text = label,
+            style = AppTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (trailing != null) {
+            Text(
+                text = trailing,
+                style = AppTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                color = SpotifyTokens.Muted,
+                maxLines = 1
+            )
         }
     }
 }

@@ -18,33 +18,32 @@
 package org.spotube.spotube.modules.settings.sections
 
 
-import org.spotube.spotube.core.ui.theming.appPanelBrush
-import org.spotube.spotube.core.ui.theming.AppIcon
-import org.spotube.millennium.composables.MillenniumSeparator
-import org.spotube.millennium.theme.MillenniumTheme
-import org.spotube.millennium.theme.millenniumSurface
+import org.spotube.millennium.composables.MillenniumIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
-
-import org.spotube.spotube.core.ui.theming.AppTheme
-
-import com.composeunstyled.Text
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
+import org.spotube.spotube.core.ui.theming.AppTheme
+
+import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioFormat
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioQuality
 import org.jetbrains.compose.resources.StringResource
@@ -98,33 +97,17 @@ internal val downloadFormatPresets = listOf(
 internal fun LazyListScope.settingsSectionHeader(title: StringResource) {
     item {
         Text(
-            text = stringResource(title),
-            style = AppTheme.typography.labelMedium,
-            color = Color.Gray,
+            text = stringResource(title).uppercase(),
+            style = AppTheme.typography.labelMedium.copy(
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp
+            ),
+            color = SpotifyTokens.Muted,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)
         )
-    }
-}
-
-/**
- * The small grey label above a group of cards, in a plain column (the lazy-list [settingsSectionHeader] twin), with
- * optional [trailing] actions on the right. Same 16dp inset as every other settings header.
- */
-@Composable
-internal fun SettingsSectionLabel(title: StringResource, modifier: Modifier = Modifier, trailing: (@Composable RowScope.() -> Unit)? = null) {
-    Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(title),
-            style = AppTheme.typography.labelMedium,
-            color = Color.Gray,
-            modifier = Modifier.weight(1f),
-        )
-        trailing?.invoke(this)
     }
 }
 
@@ -149,18 +132,13 @@ internal fun SettingsPageTitle(title: StringResource) {
 internal fun SettingsItemIcon(
     imageVector: ImageVector,
     contentDescription: String,
-    tint: Color = AppTheme.colors.primary) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(tint.copy(alpha = 0.12f))) {
-        Box(modifier = Modifier.padding(8.dp)) {
-            AppIcon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = tint)
-        }
-    }
+    tint: Color = SpotifyTokens.Muted) {
+    MillenniumIcon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        modifier = Modifier.size(24.dp),
+        tint = tint
+    )
 }
 
 internal fun availableAudioFormats(current: AudioFormat, presets: List<AudioFormat>): List<AudioFormat> {
@@ -223,18 +201,16 @@ internal fun LazyListScope.settingsSectionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .millenniumSurface(
-                    background = appPanelBrush(),
-                    shape = AppTheme.shapes.medium,
-                    borderColor = MillenniumTheme.colors.border,
-                    borderWidth = 1.dp,
-                    shadowElevation = 6.dp)
-                .padding(top = 4.dp, bottom = 4.dp)
+                .padding(horizontal = 16.dp)
         ) {
             items.forEachIndexed { index, content ->
                 if (index > 0) {
-                    MillenniumSeparator()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(SpotifyTokens.Divider)
+                    )
                 }
                 content()
             }
@@ -242,3 +218,25 @@ internal fun LazyListScope.settingsSectionCard(
     }
 }
 
+
+@Composable
+internal fun SettingsSectionLabel(
+    title: StringResource,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable RowScope.() -> Unit)? = null) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .padding(start = 16.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(title),
+            style = AppTheme.typography.labelMedium,
+            color = Color.Gray,
+            modifier = Modifier.weight(1f),
+        )
+        trailing?.invoke(this)
+    }
+}

@@ -43,7 +43,7 @@ import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 import org.spotube.millennium.theme.MillenniumTheme
-import org.spotube.millennium.theme.millenniumBevelBrush
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
 
 val LocalSkeletonLoading = compositionLocalOf { false }
 
@@ -85,13 +85,7 @@ fun Modifier.shimmerApply(
     color: Color? = null // defaults to Millennium's recessed skeleton fill
 ): Modifier = composed {
     val isTreeLoading = LocalSkeletonLoading.current
-    val skeletonBrush = millenniumBevelBrush(MillenniumTheme.colors, sunken = true)
-
-    when {
-        !isTreeLoading -> this
-        color != null -> this.background(color)
-        else -> this.background(skeletonBrush)
-    }
+    if (!isTreeLoading) this else background(color ?: SpotifyTokens.Highlight)
 }
 
 @Composable

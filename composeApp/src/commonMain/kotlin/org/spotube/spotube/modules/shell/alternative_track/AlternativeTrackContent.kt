@@ -19,18 +19,14 @@ package org.spotube.spotube.modules.shell.alternative_track
 
 
 import org.spotube.spotube.core.ui.misc.itemsWithUniqueKeys
-import org.spotube.millennium.composables.MillenniumIconButton
-import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumSpokeSpinner
-import org.spotube.millennium.composables.MillenniumTextField
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumListTile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,13 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 
@@ -66,21 +55,23 @@ import coil3.compose.AsyncImage
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioSource
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxCheckCircle
-import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
-import org.spotube.spotube.resources.iconsax.IconsaxSearch
 import org.koin.compose.viewmodel.koinViewModel
 import org.jetbrains.compose.resources.stringResource
-import spotube.composeapp.generated.resources.*
+import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.alternative_track_active_source
+import spotube.composeapp.generated.resources.alternative_track_confidence
+import spotube.composeapp.generated.resources.alternative_track_empty
+import spotube.composeapp.generated.resources.alternative_track_no_track
+import spotube.composeapp.generated.resources.alternative_track_searching
+import spotube.composeapp.generated.resources.alternative_track_title
 
 @Composable
 fun AlternativeTrackContent(
     viewModel: AlternativeTrackContentViewModel = koinViewModel<AlternativeTrackContentViewModel>(),
     modifier: Modifier = Modifier) {
     val uiState by viewModel.alternativeTrackUiState.collectAsState()
-    val searchState = rememberTextFieldState()
 
     LaunchedEffect(uiState.currentTrack?.id) {
-        searchState.clearText()
         viewModel.loadAlternatives()
     }
 
@@ -103,69 +94,7 @@ fun AlternativeTrackContent(
                 return@Column
             }
 
-            val hasSearchText = searchState.text.isNotEmpty() || uiState.isSearchMode
-            Box(modifier = Modifier.fillMaxWidth()) {
-                MillenniumTextField(
-                    state = searchState,
-                    label = "",
-                    placeholder = stringResource(Res.string.alternative_track_search_placeholder),
-                    contentPadding = PaddingValues(
-                        start = 12.dp,
-                        top = 8.dp,
-                        bottom = 8.dp,
-                        end = if (hasSearchText) 68.dp else 40.dp
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyDown &&
-                                (event.key == Key.Enter || event.key == Key.NumPadEnter)
-                            ) {
-                                viewModel.searchAlternatives(searchState.text.toString())
-                                true
-                            } else {
-                                false
-                            }
-                        }
-                )
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    if (hasSearchText) {
-                        MillenniumIconButton(
-                            onClick = {
-                                searchState.clearText()
-                                viewModel.searchAlternatives("")
-                            },
-                            modifier = Modifier.size(30.dp),
-                            style = MillenniumIconButtonStyle.Quiet
-                        ) {
-                            AppIcon(
-                                Iconsax.IconsaxCloseSquare,
-                                contentDescription = stringResource(Res.string.alternative_track_search_clear),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                    MillenniumIconButton(
-                        onClick = { viewModel.searchAlternatives(searchState.text.toString()) },
-                        modifier = Modifier.size(30.dp),
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        AppIcon(
-                            Iconsax.IconsaxSearch,
-                            contentDescription = stringResource(Res.string.alternative_track_search_action),
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-
-            if (uiState.isLoading) {
+            if (uiState.isLoading && uiState.alternatives.isEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
@@ -272,7 +201,7 @@ private fun AlternativeSourceRow(
         },
         trailing = {
             if (isActive) {
-                AppIcon(
+                MillenniumIcon(
                     Iconsax.IconsaxCheckCircle,
                     contentDescription = stringResource(Res.string.alternative_track_active_source),
                     tint = AppTheme.colors.primary,

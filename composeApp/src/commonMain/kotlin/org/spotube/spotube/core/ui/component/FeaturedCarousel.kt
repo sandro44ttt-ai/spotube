@@ -18,10 +18,7 @@
 package org.spotube.spotube.core.ui.component
 
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ContentSlots
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import androidx.compose.animation.core.animateFloatAsState
@@ -115,23 +112,22 @@ private fun FeaturedCarouselContent(
     var selectedIndex by remember { mutableIntStateOf(centerIndex) }
     val state = rememberCoverflowState(centerIndex) { index -> selectedIndex = index }
     val isSmallScreen = currentWindowWidthBreakpoint() isBelow WindowBreakpoints.Medium
-    val look = AppComponents.slot(ContentSlots.FeaturedCarousel)[AppState.Default]
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(
-                if (isSmallScreen) look.compactHeight else look.height
+                if (isSmallScreen) 200.dp else 300.dp
             ),
         contentAlignment = Alignment.Center) {
         Coverflow(
             state = state,
             params = CoverflowParams(
                 size = 1f,
-                offset = look.itemOffset,
-                angle = look.itemAngle,
-                shift = look.itemShift,
-                zoom = look.itemZoom,
+                offset = 0.38f,
+                angle = 12f,
+                shift = 0.255f,
+                zoom = 0.7864f,
                 mirror = false),
             modifier = modifier) {
             items(
@@ -158,7 +154,6 @@ private fun FeaturedCarouselCard(
     val audioPlayerQueue = koinInject<AudioPlayerQueue>()
 
     val hazeState = rememberHazeState()
-    val look = AppComponents.slot(ContentSlots.FeaturedCarousel)[AppState.Default]
 
     val thumbnailUrl = when (item) {
         is MetadataBrowseItem.Album -> item.data.thumbnails.firstOrNull()?.url
@@ -184,13 +179,13 @@ private fun FeaturedCarouselCard(
     }
 
     val dimAlpha by animateFloatAsState(
-        targetValue = if (isCentered) 0f else look.dimAlpha,
+        targetValue = if (isCentered) 0f else 0.5f,
         label = "dim_alpha"
     )
 
     Box(
         modifier = modifier
-            .clip(look.cardShape)
+            .clip(RoundedCornerShape(24.dp))
             .clickable() {
                 if (!isCentered) {
                     onScrollToCenter()
@@ -227,12 +222,12 @@ private fun FeaturedCarouselCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(look.scrimHeight)
+                    .height(140.dp)
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                look.scrimColor))))
+                                Color.Black.copy(alpha = 0.9f)))))
         }
     }
 
@@ -245,33 +240,29 @@ private fun FeaturedCarouselCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(look.contentPadding)) {
+                .padding(16.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = look.titleStyle,
+                    style = AppTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis)
-                Spacer(modifier = Modifier.height(look.textSpacing))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    style = look.subtitleStyle,
+                    style = AppTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.85f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
             }
 
             val animatedAlpha by animateFloatAsState(
                 targetValue = if (isCentered) 1f else 0f,
-                animationSpec = tween(durationMillis = look.fadeMillis),
+                animationSpec = tween(durationMillis = 300),
                 label = "ButtonFade"
             )
-
-            val buttonBlurStyle = remember(look.buttonBlur, look.buttonGlassTint) {
-                HazeBlurStyle {
-                    blurRadius(look.buttonBlur)
-                    colorEffects(listOf(HazeColorEffect.tint(look.buttonGlassTint)))
-                }
-            }
 
             FeaturedPlayButton(
                 item = item,
@@ -285,7 +276,10 @@ private fun FeaturedCarouselCard(
                     }
                     .hazeBlur(
                         input = HazeInput.Sources(hazeState),
-                        style = buttonBlurStyle,
+                        style = HazeBlurStyle {
+                            blurRadius(20.dp)
+                            colorEffects(listOf(HazeColorEffect.tint(Color.White.copy(alpha = 0.1f))))
+                        }
                     )
             )
 
@@ -304,7 +298,6 @@ private fun FeaturedPlayButton(
     val scope = rememberCoroutineScope()
     val currentCollectionEntry by audioPlayerQueue.currentCollectionEntryFlow.collectAsStateWithLifecycle()
     val busyCollections by remotePlaybackController.busyCollections.collectAsStateWithLifecycle()
-    val look = AppComponents.slot(ContentSlots.FeaturedCarousel)[AppState.Default]
 
     when (item) {
         is MetadataBrowseItem.Album -> {
@@ -312,7 +305,7 @@ private fun FeaturedPlayButton(
                     (currentCollectionEntry as QueueCollectionEntry.Album).id == item.data.id
 
             Box(
-                modifier = modifier.size(look.buttonSize),
+                modifier = modifier.size(44.dp),
                 contentAlignment = Alignment.BottomEnd
             ) {
                 MillenniumIconButton(
@@ -332,12 +325,12 @@ private fun FeaturedPlayButton(
                     loading = CollectionPlaybackKey(
                         RemoteCollectionType.Album, item.data.id, PlaybackDestinationAction.Play
                     ) in busyCollections,
-                    foreground = look.buttonTint
+                    foreground = Color.White
                 ) {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = if (isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                         contentDescription = null,
-                        tint = look.buttonTint
+                        tint = Color.White
                     )
                 }
             }
@@ -348,7 +341,7 @@ private fun FeaturedPlayButton(
                     (currentCollectionEntry as QueueCollectionEntry.Playlist).id == item.data.id
 
             Box(
-                modifier = modifier.size(look.buttonSize),
+                modifier = modifier.size(44.dp),
                 contentAlignment = Alignment.BottomEnd
             ) {
                 MillenniumIconButton(
@@ -368,12 +361,12 @@ private fun FeaturedPlayButton(
                     loading = CollectionPlaybackKey(
                         RemoteCollectionType.Playlist, item.data.id, PlaybackDestinationAction.Play
                     ) in busyCollections,
-                    foreground = look.buttonTint
+                    foreground = Color.White
                 ) {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = if (isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                         contentDescription = null,
-                        tint = look.buttonTint
+                        tint = Color.White
                     )
                 }
             }
@@ -387,7 +380,7 @@ private fun FeaturedPlayButton(
                         item.data.id
 
             Box(
-                modifier = modifier.size(look.buttonSize),
+                modifier = modifier.size(44.dp),
                 contentAlignment = Alignment.BottomEnd
             ) {
                 MillenniumIconButton(
@@ -403,10 +396,10 @@ private fun FeaturedPlayButton(
                     },
                     enabled = enabled
                 ) {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = if (isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                         contentDescription = null,
-                        tint = look.buttonTint
+                        tint = Color.White
                     )
                 }
             }

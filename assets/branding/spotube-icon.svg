@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="bgClip"><rect width="1024" height="1024" rx="230"/></clipPath>
+    
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16241e"/>
+      <stop offset="0.55" stop-color="#0a1210"/>
+      <stop offset="1" stop-color="#040807"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.34" r="0.52">
+      <stop offset="0" stop-color="#1ed760" stop-opacity="0.30"/>
+      <stop offset="0.55" stop-color="#1ed760" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#1ed760" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="band" x1="0" y1="0.18" x2="0" y2="0.95">
+      <stop offset="0" stop-color="#5cffa1"/>
+      <stop offset="0.42" stop-color="#22e06a"/>
+      <stop offset="1" stop-color="#0a8b43"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#46f68d"/>
+      <stop offset="0.5" stop-color="#1ed760"/>
+      <stop offset="1" stop-color="#0a6e37"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9e7df"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="playShadow" x="-40%" y="-40%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+  </defs>
+  <g clip-path="url(#bgClip)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect width="1024" height="1024" fill="url(#glow)"/>
+  </g>
+  <rect x="6" y="6" width="1012" height="1012" rx="224" fill="none"
+        stroke="#4fe89a" stroke-opacity="0.16" stroke-width="4"/>
+  
+  <g filter="url(#shadow)">
+    <path d="M 239.5 619.2 A 290 290 0 1 1 784.5 619.2" fill="none"
+          stroke="#061c14" stroke-width="100" stroke-linecap="round"/>
+    <path d="M 239.5 619.2 A 290 290 0 1 1 784.5 619.2" fill="none"
+          stroke="url(#band)" stroke-width="84" stroke-linecap="round"/>
+    <path d="M 265.7 586.0 A 255 255 0 1 1 758.3 586.0" fill="none"
+          stroke="#072318" stroke-width="9" stroke-linecap="round" opacity="0.55"/>
+    <path d="M 254.1 427.9 A 306 306 0 0 1 445.9 255.6" fill="none"
+          stroke="#ebfff2" stroke-width="8" stroke-linecap="round" opacity="0.35" filter="url(#soft)"/>
+
+    <g>
+      <rect x="130" y="535" width="160" height="310" rx="80"
+            fill="url(#cup)" stroke="#061c14" stroke-width="12"/>
+      <rect x="164" y="569" width="92" height="242" rx="46"
+            fill="#081310" stroke="#113325" stroke-width="6"/>
+      <rect x="150" y="569" width="16" height="150" rx="8"
+            fill="url(#gloss)" filter="url(#soft)"/>
+    </g>
+    <g>
+      <rect x="734" y="535" width="160" height="310" rx="80"
+            fill="url(#cup)" stroke="#061c14" stroke-width="12"/>
+      <rect x="768" y="569" width="92" height="242" rx="46"
+            fill="#081310" stroke="#113325" stroke-width="6"/>
+      <rect x="858" y="576" width="16" height="132" rx="8"
+            fill="url(#gloss)" opacity="0.7" filter="url(#soft)"/>
+    </g>
+
+    <path d="M 460 500 L 460 700 L 630 600 Z" fill="url(#play)" stroke="url(#play)"
+          stroke-width="18" stroke-linejoin="round" filter="url(#playShadow)"/>
+  </g>
+
+</svg>

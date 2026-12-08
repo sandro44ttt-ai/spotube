@@ -18,7 +18,9 @@
 package org.spotube.spotube.core.playback
 
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueCollectionEntry
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.modules.album.AlbumRepository
@@ -34,9 +36,10 @@ class CollectionPlaybackHelper(
     private val savedTracksRepository: SavedTracksRepository,
     private val artistRepository: ArtistRepository,
     private val audioPlayerQueue: AudioPlayerQueue,
+    private val audioPlayer: AudioPlayerInterface,
     private val blacklistRepository: BlacklistRepository) {
     suspend fun playAlbum(albumId: String, shuffle: Boolean = false) {
-        if (!shuffle && audioPlayerQueue.isAlbumPlaying(albumId)) return
+        if (!shuffle && audioPlayerQueue.isAlbumPlaying(albumId)) { toggleCurrentPlayback(); return }
         val entries = fetchAllAlbumTracks(albumId).let { if (shuffle) it.shuffled() else it }
         if (entries.isNotEmpty()) {
             audioPlayerQueue.load(
@@ -88,7 +91,7 @@ class CollectionPlaybackHelper(
     }
 
     suspend fun playPlaylist(playlistId: String, shuffle: Boolean = false) {
-        if (!shuffle && audioPlayerQueue.isPlaylistPlaying(playlistId)) return
+        if (!shuffle && audioPlayerQueue.isPlaylistPlaying(playlistId)) { toggleCurrentPlayback(); return }
         val entries = fetchAllPlaylistTracks(playlistId).let { if (shuffle) it.shuffled() else it }
         if (entries.isNotEmpty()) {
             audioPlayerQueue.load(
@@ -140,7 +143,7 @@ class CollectionPlaybackHelper(
     }
 
     suspend fun playSavedTracks(shuffle: Boolean = false) {
-        if (!shuffle && audioPlayerQueue.isSavedTracksPlaying()) return
+        if (!shuffle && audioPlayerQueue.isSavedTracksPlaying()) { toggleCurrentPlayback(); return }
         val entries = fetchAllSavedTracks().let { if (shuffle) it.shuffled() else it }
         if (entries.isNotEmpty()) {
             audioPlayerQueue.load(
@@ -311,6 +314,13 @@ class CollectionPlaybackHelper(
         return tracks
             .filter { track -> !isTrackBlacklisted(track, blacklistedTrackIds, blacklistedArtistIds) }
             .map { track -> QueueEntry.StreamingTrack(track = track, url = "") }
+    }
+
+    private suspend fun toggleCurrentPlayback() {        if (audioPlayer.playerStateFlow.value == PlayerState.PLAYING) {
+            audioPlayer.pause()
+        } else {
+            audioPlayer.play()
+        }
     }
 
     private fun isTrackBlacklisted(

@@ -165,31 +165,32 @@ data class AppTypography(
     val labelSmall: TextStyle
 )
 
-private fun style(
+private fun spotifyStyle(
     size: Int,
     lineHeight: Int,
-    weight: FontWeight = FontWeight.Normal
+    weight: FontWeight = FontWeight.Normal,
+    family: FontFamily = FontFamily.SansSerif
 ): TextStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+    fontFamily = family,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
     fontWeight = weight
 )
 
 val AppDefaultTypography = AppTypography(
-    displaySmall = style(36, 44),
-    headlineLarge = style(32, 40),
-    headlineMedium = style(28, 36),
-    headlineSmall = style(24, 32),
-    titleLarge = style(22, 28, FontWeight.Medium),
-    titleMedium = style(16, 24, FontWeight.Medium),
-    titleSmall = style(14, 20, FontWeight.Medium),
-    bodyLarge = style(16, 24),
-    bodyMedium = style(14, 20),
-    bodySmall = style(12, 16),
-    labelLarge = style(14, 20, FontWeight.Medium),
-    labelMedium = style(12, 16, FontWeight.Medium),
-    labelSmall = style(11, 16, FontWeight.Medium)
+    displaySmall = spotifyStyle(36, 44, FontWeight.Bold),
+    headlineLarge = spotifyStyle(32, 40, FontWeight.Bold),
+    headlineMedium = spotifyStyle(28, 36, FontWeight.Bold),
+    headlineSmall = spotifyStyle(24, 32, FontWeight.Bold),
+    titleLarge = spotifyStyle(22, 28, FontWeight.SemiBold),
+    titleMedium = spotifyStyle(16, 24, FontWeight.Medium),
+    titleSmall = spotifyStyle(14, 20, FontWeight.Medium),
+    bodyLarge = spotifyStyle(16, 24),
+    bodyMedium = spotifyStyle(14, 20),
+    bodySmall = spotifyStyle(12, 16),
+    labelLarge = spotifyStyle(14, 20, FontWeight.Medium),
+    labelMedium = spotifyStyle(12, 16, FontWeight.Medium),
+    labelSmall = spotifyStyle(11, 16, FontWeight.Medium)
 )
 
 /** Corner shapes used by the app. */
@@ -197,13 +198,15 @@ val AppDefaultTypography = AppTypography(
 data class AppShapes(
     val small: Shape,
     val medium: Shape,
-    val large: Shape
+    val large: Shape,
+    val pill: Shape = RoundedCornerShape(48.dp)
 )
 
 val AppDefaultShapes = AppShapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp)
+    large = RoundedCornerShape(16.dp),
+    pill = RoundedCornerShape(48.dp)
 )
 
 val LocalAppColors =

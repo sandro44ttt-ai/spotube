@@ -18,10 +18,6 @@
 package org.spotube.spotube.core.ui.component
 
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ContentSlots
-import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.millennium.composables.MillenniumDialogHeader
 import org.spotube.millennium.composables.MillenniumDialogTitle
 import org.spotube.millennium.composables.MillenniumDialogClose
@@ -41,7 +37,7 @@ import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.millennium.composables.MillenniumCard
 import org.spotube.millennium.composables.MillenniumDialog
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -99,29 +95,32 @@ fun ErrorDisplay(
     }
     var showFullLog by remember { mutableStateOf(false) }
     val clipboardManager = LocalClipboardManager.current
-    val look = AppComponents.slot(ContentSlots.ErrorDisplay)[AppState.Default]
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(look.padding),
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(look.spacing)) {
-        AppIcon(
+        verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        MillenniumIcon(
             imageVector = FeatherIcons.AlertCircle,
             contentDescription = null,
-            modifier = Modifier.size(look.iconSize),
-            tint = look.iconTint)
+            modifier = Modifier.size(64.dp),
+            tint = AppTheme.colors.error.copy(alpha = 0.7f))
 
         Text(
             text = stringResource(Res.string.error_title),
-            style = look.titleStyle,
+            style = AppTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = AppTheme.colors.onSurface,
             textAlign = TextAlign.Center)
 
         Text(
             text = stringResource(Res.string.error_description),
-            style = look.descriptionStyle,
-            textAlign = TextAlign.Center)
+            style = AppTheme.typography.bodyMedium,
+            color = AppTheme.colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            lineHeight = AppTheme.typography.bodyMedium.lineHeight * 1.2)
 
         MillenniumCard(
             modifier = Modifier.fillMaxWidth(),
@@ -131,12 +130,14 @@ fun ErrorDisplay(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(look.detailsHeaderPadding),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(Res.string.error_details),
-                        style = look.detailsHeaderStyle)
+                        style = AppTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppTheme.colors.onSurfaceVariant)
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -144,22 +145,22 @@ fun ErrorDisplay(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(errorMessage))
                             },
-                            modifier = Modifier.size(look.detailsActionSize),
+                            modifier = Modifier.size(32.dp),
                             style = MillenniumIconButtonStyle.Quiet) {
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = FeatherIcons.Copy,
                                 contentDescription = stringResource(Res.string.error_copy_to_clipboard),
-                                modifier = Modifier.size(look.detailsIconSize))
+                                modifier = Modifier.size(16.dp))
                         }
 
                         MillenniumIconButton(
                             onClick = { showFullLog = true },
-                            modifier = Modifier.size(look.detailsActionSize),
+                            modifier = Modifier.size(32.dp),
                             style = MillenniumIconButtonStyle.Quiet) {
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = FeatherIcons.Maximize2,
                                 contentDescription = stringResource(Res.string.error_view_full_log),
-                                modifier = Modifier.size(look.detailsIconSize))
+                                modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -170,10 +171,12 @@ fun ErrorDisplay(
                     SelectionContainer {
                         Text(
                             text = errorMessage,
-                            style = look.logStyle,
-                            maxLines = look.logMaxLines,
+                            style = AppTheme.typography.bodySmall.copy(
+                                fontFamily = FontFamily.Monospace),
+                            color = AppTheme.colors.onSurfaceVariant,
+                            maxLines = 5,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(look.logPadding))
+                            modifier = Modifier.padding(12.dp))
                     }
                 }
             }
@@ -183,12 +186,12 @@ fun ErrorDisplay(
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MillenniumButton(
                 onClick = onRetry,
-                modifier = Modifier.height(look.retryHeight)) {
+                modifier = Modifier.height(40.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = FeatherIcons.RefreshCw,
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp).size(look.retryIconSize))
+                        modifier = Modifier.padding(end = 8.dp).size(18.dp))
                     Text(stringResource(Res.string.common_retry))
                 }
             }
@@ -224,7 +227,7 @@ private fun ErrorLogDialog(
                     clipboardManager.setText(AnnotatedString(errorMessage))
                 },
                 style = MillenniumIconButtonStyle.Quiet) {
-                AppIcon(
+                MillenniumIcon(
                     imageVector = FeatherIcons.Copy,
                     contentDescription = stringResource(Res.string.error_copy_to_clipboard))
             }
@@ -263,7 +266,7 @@ private fun ErrorLogDialog(
 @Preview
 @Composable
 private fun ErrorLogDialogPreview() {
-    Box(modifier = Modifier.fillMaxSize().appBackground()) {
+    Box(modifier = Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         ErrorLogDialog(
             errorMessage = "This is an error message",
             onDismiss = {})

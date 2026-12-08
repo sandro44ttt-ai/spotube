@@ -18,27 +18,28 @@
 package org.spotube.spotube.modules.home
 
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ScreensSlots
-import org.spotube.spotube.core.ui.theming.appBackground
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
-import org.spotube.millennium.composables.MillenniumButton
-import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.millennium.theme.MillenniumTheme
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -57,14 +58,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composeunstyled.currentWindowWidthBreakpoint
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseGenre
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseItem
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseSection
@@ -80,6 +86,14 @@ import org.spotube.spotube.core.ui.component.FeaturedCarousel
 import org.spotube.spotube.core.ui.component.VerticalScrollbar
 import org.spotube.spotube.core.ui.component.cards.PlayableCard
 import org.spotube.spotube.core.ui.component.dragScrollable
+import org.spotube.spotube.core.ui.component.spotify.SpotifyChip
+import org.spotube.spotube.core.ui.component.spotify.SpotifyAvatar
+import org.spotube.spotube.core.ui.component.spotify.SpotifyGreetingHeader
+import org.spotube.spotube.core.ui.component.spotify.SpotifySectionHeader
+import org.spotube.spotube.core.ui.component.spotify.SpotifyShortcutTile
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTopBarIcon
+import org.spotube.spotube.core.ui.component.spotify.spotifyGreetingKey
 import org.spotube.spotube.core.ui.misc.SkeletonTree
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
@@ -96,14 +110,21 @@ import org.koin.compose.koinInject
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.support_button_label
 import spotube.composeapp.generated.resources.devices_title
-import spotube.composeapp.generated.resources.home_title_browse
 import spotube.composeapp.generated.resources.jam_screen_title
+import spotube.composeapp.generated.resources.settings_screen_title
+import spotube.composeapp.generated.resources.spotify_greeting_afternoon
+import spotube.composeapp.generated.resources.spotify_greeting_evening
+import spotube.composeapp.generated.resources.spotify_greeting_morning
+import spotube.composeapp.generated.resources.spotify_filter_all
+import spotube.composeapp.generated.resources.common_no_results
+import spotube.composeapp.generated.resources.home_filter_empty_title
+import spotube.composeapp.generated.resources.home_filter_empty_subtitle
+import org.spotube.spotube.resources.iconsax.IconsaxSearch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import org.jetbrains.compose.resources.Font
 import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.spotube.resources.iconsax.IconsaxMirrorScreenRegular
-import spotube.composeapp.generated.resources.cookie_regular
+import org.spotube.spotube.resources.iconsax.IconsaxSetting2
 
 @Composable
 fun HomeScreen(viewModel: HomeScreenViewModel) {
@@ -151,58 +172,38 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .appBackground()
+            .background(
+                Brush.verticalGradient(
+                    0f to SpotifyTokens.Sheet,
+                    0.35f to SpotifyTokens.Base,
+                    1f to SpotifyTokens.Base
+                )
+            )
     ) {
-        ApplicationMainBar(
-            backButton = false,
-            title = {
-                if (isSmallScreen) {
-                    Text(
-                        "Spotube",
-                        style = AppTheme.typography.headlineLarge.copy(
-                            fontFamily = FontFamily(
-                                listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
-                            )
-                        ),
-                        color = AppTheme.colors.onSurface
-                    )
-                } else {
-                    Text(stringResource(Res.string.home_title_browse))
-                }
-
-            },
-            actions = {
-                if (isSmallScreen) {
-                    MillenniumIconButton(
-                        onClick = { navigationCommands.navigateTo(Routes.Devices) },
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        AppIcon(
-                            imageVector = Iconsax.IconsaxMirrorScreenRegular,
-                            contentDescription = stringResource(Res.string.devices_title)
-                        )
-                    }
-                    MillenniumIconButton(
-                        onClick = { navigationCommands.navigateTo(Routes.Jam) },
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        AppIcon(
-                            imageVector = Iconsax.IconsaxSoundTwotone,
-                            contentDescription = stringResource(Res.string.jam_screen_title)
-                        )
-                    }
-                    val supportLabel = stringResource(Res.string.support_button_label)
-                    MillenniumIconButton(
-                        onClick = openSupport,
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        AppIcon(
-                            imageVector = Iconsax.IconsaxHeart2,
-                            contentDescription = supportLabel
-                        )
-                    }
-                }
-            })
+        val greetingRes = when (
+            spotifyGreetingKey(
+                Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+            )
+        ) {
+            0 -> Res.string.spotify_greeting_morning
+            1 -> Res.string.spotify_greeting_afternoon
+            else -> Res.string.spotify_greeting_evening
+        }
+        SpotifyGreetingHeader(greeting = stringResource(greetingRes)) {
+            val homeData = state as? HomeScreenState.Data
+            if (homeData != null) {
+                SpotifyAvatar(
+                    imageURL = homeData.userAvatarUrl,
+                    name = homeData.userName,
+                    onClick = { navigationCommands.navigateTo(Routes.Library) }
+                )
+            }
+            SpotifyTopBarIcon(
+                icon = Iconsax.IconsaxSetting2,
+                contentDescription = stringResource(Res.string.settings_screen_title),
+                onClick = { navigationCommands.navigateTo(Routes.Settings) }
+            )
+        }
         if (isSmallScreen) {
             ConnectStatusBanner(
                 onOpenRemote = { navigationCommands.navigateTo(Routes.RemoteControl) },
@@ -253,16 +254,15 @@ private fun HomeContent(
     onGenreSelected: (String) -> Unit
 ) {
     val shellBottomInset = LocalAppShellBottomInset.current
-    val screen = AppComponents.slot(ScreensSlots.ScreenRoot)[AppState.Default]
-    val contentPadding = remember(shellBottomInset, screen) {
-        PaddingValues(top = screen.topPadding, bottom = screen.bottomPadding + shellBottomInset)
+    val contentPadding = remember(shellBottomInset) {
+        PaddingValues(top = 16.dp, bottom = 16.dp + shellBottomInset)
     }
 
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(screen.sectionSpacing)
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         when (state) {
             is HomeScreenState.Loading -> {
@@ -312,9 +312,13 @@ private fun HomeContent(
             }
 
             is HomeScreenState.Data -> {
-                if (state.featuredItems.isNotEmpty()) {
+                val isAllFilter = state.selectedGenreId == null ||
+                    state.selectedGenreId == state.genres.firstOrNull()?.id
+                val shortcuts = if (isAllFilter) state.shortcuts.take(6) else emptyList()
+                val personalizedSections = if (isAllFilter) state.personalizedSections else emptyList()
+                if (shortcuts.isNotEmpty()) {
                     item {
-                        FeaturedCarousel(items = state.featuredItems)
+                        SpotifyShortcutGrid(items = shortcuts)
                     }
                 }
 
@@ -328,7 +332,16 @@ private fun HomeContent(
                     }
                 }
 
+                items(personalizedSections.filter { it.items.isNotEmpty() }) { section ->
+                    HomeSection(
+                        title = section.title,
+                        subtitle = section.description,
+                        items = section.items
+                    )
+                }
+
                 val currentSections = state.selectedGenreId?.let { state.browseSections[it] }
+                val visibleSections = currentSections?.filter { it.items.isNotEmpty() }.orEmpty()
 
                 if (currentSections == null) {
                     item {
@@ -359,13 +372,17 @@ private fun HomeContent(
                         }
                     }
                 } else {
-                    items(currentSections) { section ->
+                    items(visibleSections) { section ->
                         HomeSection(
                             title = section.title,
                             subtitle = section.description,
                             items = section.items
                         )
                     }
+                }
+
+                if (visibleSections.isEmpty() && !isAllFilter && state !is HomeScreenState.Data.LoadingMore) {
+                    item { HomeFilterEmpty() }
                 }
 
                 if (state is HomeScreenState.Data.LoadingMore) {
@@ -411,28 +428,18 @@ private fun HomeSection(
     modifier: Modifier = Modifier
 ) {
     val rowState = rememberLazyListState()
-    val header = AppComponents.slot(ScreensSlots.SectionHeader)[AppState.Default]
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(header.spacing)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (!subtitle.isNullOrEmpty()) Text(
-            text = subtitle,
-            style = header.subtitleStyle,
-            modifier = Modifier.padding(horizontal = header.horizontalPadding)
-        )
-        Text(
-            text = title,
-            style = header.titleStyle,
-            modifier = Modifier.padding(horizontal = header.horizontalPadding).offset(y = header.titleOffset)
-        )
+        SpotifySectionHeader(title = title, subtitle = subtitle)
 
         LazyRow(
             state = rowState,
             modifier = Modifier.dragScrollable(rowState),
-            contentPadding = PaddingValues(horizontal = header.horizontalPadding),
-            horizontalArrangement = Arrangement.spacedBy(header.itemSpacing),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top
         ) {
             items(items) { browseItem ->
@@ -459,20 +466,111 @@ private fun GenreTabs(
     LazyRow(
         state = rowState,
         modifier = Modifier.dragScrollable(rowState),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(genres) { genre ->
-            MillenniumButton(
-                onClick = { onGenreSelected(genre.id) },
-                style = if (selectedGenreId == genre.id) {
-                    MillenniumButtonStyle.Primary
-                } else {
-                    MillenniumButtonStyle.Secondary
-                }
+            SpotifyChip(
+                text = genre.name,
+                selected = selectedGenreId == genre.id,
+                onClick = { onGenreSelected(genre.id) }
+            )
+        }
+    }
+}
+
+/**
+ * Spotify home shortcut grid: six tiles, two per row, directly under the greeting.
+ */
+@Composable
+private fun SpotifyShortcutGrid(
+    items: List<MetadataBrowseItem>,
+    modifier: Modifier = Modifier
+) {
+    val navigationCommands = koinInject<NavigationCommands>()
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        items.chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(genre.name)
+                rowItems.forEach { item ->
+                    val title = when (item) {
+                        is MetadataBrowseItem.Album -> item.data.title
+                        is MetadataBrowseItem.Playlist -> item.data.title
+                        is MetadataBrowseItem.Track -> item.data.title
+                        is MetadataBrowseItem.Artist -> item.data.name
+                        is MetadataBrowseItem.User -> item.data.displayName ?: item.data.username
+                    }
+                    val imageUrl = when (item) {
+                        is MetadataBrowseItem.Album -> item.data.thumbnails.firstOrNull()?.url
+                        is MetadataBrowseItem.Playlist -> item.data.thumbnails.firstOrNull()?.url
+                        is MetadataBrowseItem.Track -> (item.data.album?.thumbnails
+                            ?: item.data.thumbnails)?.firstOrNull()?.url
+
+                        is MetadataBrowseItem.Artist -> item.data.thumbnails.firstOrNull()?.url
+                        is MetadataBrowseItem.User -> item.data.thumbnails.firstOrNull()?.url
+                    }
+                    val onClick: (() -> Unit)? = when (item) {
+                        is MetadataBrowseItem.Album -> {
+                            { navigationCommands.navigateTo(Routes.Album(item.data.id)) }
+                        }
+
+                        is MetadataBrowseItem.Playlist -> {
+                            { navigationCommands.navigateTo(Routes.Playlist(item.data.id)) }
+                        }
+
+                        is MetadataBrowseItem.Artist -> {
+                            { navigationCommands.navigateTo(Routes.Artist(item.data.id)) }
+                        }
+
+                        else -> null
+                    }
+                    SpotifyShortcutTile(
+                        title = title,
+                        imageURL = imageUrl,
+                        onClick = onClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+private fun HomeFilterEmpty(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 56.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        MillenniumIcon(
+            imageVector = Iconsax.IconsaxSearch,
+            contentDescription = null,
+            modifier = Modifier.size(42.dp),
+            tint = SpotifyTokens.Muted
+        )
+        Text(
+            text = stringResource(Res.string.home_filter_empty_title),
+            style = AppTheme.typography.titleMedium,
+            color = Color.White,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = stringResource(Res.string.home_filter_empty_subtitle),
+            style = AppTheme.typography.bodyMedium,
+            color = SpotifyTokens.Muted,
+            textAlign = TextAlign.Center
+        )
     }
 }

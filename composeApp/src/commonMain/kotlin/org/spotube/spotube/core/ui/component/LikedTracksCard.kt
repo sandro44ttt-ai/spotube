@@ -18,10 +18,7 @@
 package org.spotube.spotube.core.ui.component
 
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -44,9 +41,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.QueueCollectionEntry
@@ -67,6 +67,8 @@ import spotube.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.spotube.core.ui.component.cards.PlayableListTile
 import org.spotube.spotube.core.ui.component.cards.MediaCardSurface
+import org.spotube.spotube.core.ui.component.spotify.SpotifyPlayButtonSmall
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.input.InputMode
@@ -125,11 +127,9 @@ fun LikedTracksCard(
 
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
-    val artworkLook = AppComponents.slot(AppSlots.MediaCardArtwork)[AppState.Default]
-    val infoLook = AppComponents.slot(AppSlots.MediaCardInfo)[AppState.Default]
 
     MediaCardSurface(
-        modifier = modifier,
+        modifier = modifier.width(160.dp),
         onClick = { navigationCommands.navigateTo(Routes.SavedTracks) }
     ) { isHovered ->
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -140,7 +140,7 @@ fun LikedTracksCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(artworkLook.shape)
+                        .clip(RoundedCornerShape(8.dp))
                         .sharedElementOrNone(
                             key = "saved_tracks_art",
                             sharedTransitionScope = sharedTransitionScope,
@@ -148,61 +148,27 @@ fun LikedTracksCard(
                         ),
                     contentScale = ContentScale.Crop
                 )
-
-                Box(
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(artworkLook.actionPadding),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    if (isHovered || touchInput || isPlaying || playLoading || addToQueueLoading) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(4.dp)
-                        ) {
-                            MillenniumIconButton(
-                                onClick = onAddToQueue,
-                                loading = addToQueueLoading,
-                                modifier = Modifier.size(30.dp),
-                                style = MillenniumIconButtonStyle.Secondary
-                            ) {
-                                AppIcon(
-                                    imageVector = Iconsax.IconsaxAddSquare,
-                                    contentDescription = stringResource(Res.string.player_add_to_queue_content_description),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(artworkLook.actionSpacing))
-                            MillenniumIconButton(
-                                onClick = onPlay,
-                                loading = playLoading,
-                                modifier = Modifier.size(30.dp),
-                                style = MillenniumIconButtonStyle.Primary
-                            ) {
-                                AppIcon(
-                                    imageVector = if (isPlaying) {
-                                        Iconsax.IconsaxPauseCircle
-                                    } else Iconsax.Play,
-                                    contentDescription = stringResource(Res.string.player_play_content_description),
-                                    modifier = Modifier.size(16.dp),
-                                    tint = LocalTextStyle.current.color
-                                )
-                            }
-                        }
-                    }
-                }
             }
             Column(
-                modifier = Modifier.fillMaxWidth().padding(infoLook.padding)
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) {
                 Text(
                     text = title,
-                    style = infoLook.titleStyle,
+                    style = AppTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(infoLook.spacing))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = infoLook.subtitleStyle,
+                    style = AppTheme.typography.bodyMedium.copy(
+                        fontSize = 13.sp,
+                        color = SpotifyTokens.Muted
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

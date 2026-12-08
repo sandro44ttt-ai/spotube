@@ -18,13 +18,12 @@
 package org.spotube.spotube.modules.settings.sections
 
 
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import androidx.compose.foundation.lazy.LazyListScope
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ChevronRight
 import compose.icons.feathericons.Package
@@ -48,12 +47,11 @@ internal fun LazyListScope.pluginsSection(
                 icon = {
                     SettingsItemIcon(
                         Iconsax.IconsaxBoxAdd,
-                        stringResource(Res.string.settings_section_plugins),
-                        Color(0xFFFF9800)
+                        stringResource(Res.string.settings_section_plugins)
                     )
                 },
                 trailingContent = {
-                    AppIcon(
+                    MillenniumIcon(
                         imageVector = FeatherIcons.ChevronRight,
                         contentDescription = stringResource(Res.string.settings_plugins_manage_title),
                         tint = AppTheme.colors.onSurfaceVariant

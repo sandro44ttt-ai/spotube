@@ -17,8 +17,10 @@
 
 package org.spotube.spotube.core.zipline.host_apis
 
+import org.koin.core.component.KoinComponent
 import org.spotube.plugin_interfaces.host_apis.Cookie
 import org.spotube.plugin_interfaces.host_apis.WebViewAPI
+import org.spotube.spotube.core.di.injectLogger
 import org.spotube.spotube.core.webview.WebViewController
 import org.spotube.spotube.core.webview.webViewCookiesWithoutDomainAreUrlScoped
 import org.spotube.spotube.core.zipline.permissions.CookieDomainPolicy
@@ -40,7 +42,8 @@ class RealWebViewAPI(
     private val scope: CoroutineScope,
     private val webViewController: WebViewController,
     private val pluginId: String,
-    private val cookiePolicy: suspend () -> CookieDomainPolicy) : WebViewAPI {
+    private val cookiePolicy: suspend () -> CookieDomainPolicy) : WebViewAPI, KoinComponent {
+    private val logger by injectLogger<RealWebViewAPI>()
     private val ownsWebView: Boolean get() = webViewController.currentPluginId == pluginId
 
     private fun requireOwner() {
@@ -50,13 +53,25 @@ class RealWebViewAPI(
     override fun navigateTo(url: String) {
         CookieDomainPolicy.requireNavigable(url)
         scope.launch(Dispatchers.Main) {
-            webViewController.navigateTo(url, pluginId)
+            runCatching {
+                webViewController.navigateTo(url, pluginId)
+            }.onFailure { error ->
+                logger.w {
+                    "Failed to open WebView for plugin=$pluginId: ${error.message}"
+                }
+            }
         }
     }
 
     override fun navigateToHTML(html: String) {
-        scope.launch {
-            webViewController.navigateToHTML(html, pluginId)
+        scope.launch(Dispatchers.Main) {
+            runCatching {
+                webViewController.navigateToHTML(html, pluginId)
+            }.onFailure { error ->
+                logger.w {
+                    "Failed to open HTML WebView for plugin=$pluginId: ${error.message}"
+                }
+            }
         }
     }
 

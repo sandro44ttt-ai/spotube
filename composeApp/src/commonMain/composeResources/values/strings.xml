@@ -37,10 +37,10 @@
     <string name="library_tab_artists">Artists</string>
     <string name="library_tab_local_tracks">Local Tracks</string>
     <string name="library_tab_downloads">Downloads</string>
-    <string name="library_filter_playlists">Search playlists…</string>
-    <string name="library_filter_albums">Search albums…</string>
-    <string name="library_filter_artists">Search artists…</string>
-    <string name="library_filter_local_tracks">Search folders or tracks…</string>
+    <string name="library_filter_playlists">Search playlistsâ€¦</string>
+    <string name="library_filter_albums">Search albumsâ€¦</string>
+    <string name="library_filter_artists">Search artistsâ€¦</string>
+    <string name="library_filter_local_tracks">Search folders or tracksâ€¦</string>
     <string name="library_action_search">Filter library</string>
     <string name="library_action_close_search">Close filter</string>
     <string name="library_action_create_playlist">Create playlist</string>
@@ -49,13 +49,13 @@
     <string name="library_action_list_view">Switch to list view</string>
     <string name="library_playlists_empty">No saved playlists</string>
     <string name="library_playlists_empty_local">No local playlists yet</string>
-    <string name="library_playlists_no_results">No playlists match “%1$s”</string>
+    <string name="library_playlists_no_results">No playlists match â€œ%1$sâ€</string>
     <string name="library_albums_empty">No saved albums</string>
     <string name="library_albums_empty_local">No local albums yet</string>
-    <string name="library_albums_no_results">No albums match “%1$s”</string>
+    <string name="library_albums_no_results">No albums match â€œ%1$sâ€</string>
     <string name="library_artists_empty">No saved artists</string>
     <string name="library_artists_empty_local">No local artists yet</string>
-    <string name="library_artists_no_results">No artists match “%1$s”</string>
+    <string name="library_artists_no_results">No artists match â€œ%1$sâ€</string>
     <string name="library_filter_source_content_description">Filter by source</string>
     <string name="library_filter_source_all">All</string>
     <string name="library_filter_source_online">Online</string>
@@ -67,7 +67,7 @@
     <!-- Local media -->
     <string name="library_local_folders">Folders</string>
     <string name="library_local_folder">Folder</string>
-    <string name="library_local_summary">%1$s • %2$s</string>
+    <string name="library_local_summary">%1$s â€¢ %2$s</string>
     <plurals name="library_local_tracks_count">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
@@ -104,8 +104,8 @@
     <string name="library_browser_size">Size</string>
     <string name="library_browser_size_bytes">%1$d bytes</string>
     <string name="library_browser_modified">Last modified</string>
-    <string name="library_browser_access">Spotube’s file access</string>
-    <string name="library_browser_access_summary">Read: %1$s • Write: %2$s • Delete: %3$s</string>
+    <string name="library_browser_access">Spotubeâ€™s file access</string>
+    <string name="library_browser_access_summary">Read: %1$s â€¢ Write: %2$s â€¢ Delete: %3$s</string>
     <string name="library_browser_access_allowed">Allowed</string>
     <string name="library_browser_access_denied">Denied</string>
     <string name="library_browser_details_failed">Could not read details for this track.</string>
@@ -116,7 +116,7 @@
     <string name="library_browser_copy">Copy track</string>
     <string name="library_browser_move">Move track</string>
     <string name="library_browser_delete">Delete track</string>
-    <string name="library_browser_delete_confirm">Permanently delete “%1$s” from storage?</string>
+    <string name="library_browser_delete_confirm">Permanently delete â€œ%1$sâ€ from storage?</string>
     <plurals name="library_browser_delete_many_confirm">
         <item quantity="one">Permanently delete %1$d track from storage?</item>
         <item quantity="other">Permanently delete %1$d tracks from storage?</item>
@@ -141,7 +141,7 @@
         <item quantity="one">Moving %1$d track</item>
         <item quantity="other">Moving %1$d tracks</item>
     </plurals>
-    <string name="library_browser_batch_report">%1$d done • %2$d skipped (name already exists) • %3$d failed</string>
+    <string name="library_browser_batch_report">%1$d done â€¢ %2$d skipped (name already exists) â€¢ %3$d failed</string>
     <string name="library_browser_add_location">Add music location</string>
     <string name="library_browser_new_folder">New folder</string>
     <string name="library_browser_folder_name">Folder name</string>
@@ -153,11 +153,11 @@
     <string name="library_browser_folder_created_hidden">Folder created. Empty folders are only shown when choosing a copy or move destination.</string>
     <string name="library_browser_artists">Artists (separate with semicolons)</string>
     <string name="library_browser_actions">Track actions for %1$s</string>
-    <string name="library_browser_move_to">Move “%1$s”: open a destination folder.</string>
-    <string name="library_browser_copy_to">Copy “%1$s”: open a destination folder.</string>
+    <string name="library_browser_move_to">Move â€œ%1$sâ€: open a destination folder.</string>
+    <string name="library_browser_copy_to">Copy â€œ%1$sâ€: open a destination folder.</string>
     <string name="library_browser_paste">Paste here</string>
     <string name="library_browser_open_failed">Could not open this folder.</string>
-    <string name="library_browser_edit_failed">Could not read this track’s metadata.</string>
+    <string name="library_browser_edit_failed">Could not read this trackâ€™s metadata.</string>
     <string name="library_browser_add_failed">Could not add this folder. Check that Spotube has access.</string>
     <string name="library_browser_already_available">This folder is already available in the browser.</string>
     <string name="library_browser_folder_added">Folder added.</string>
@@ -169,8 +169,8 @@
     <string name="library_browser_deleted">Track deleted.</string>
     <string name="library_browser_invalid_tags">Enter a title. Track and disc numbers must be positive whole numbers or blank.</string>
     <string name="library_browser_save_failed">Could not save metadata to this file. Your edits are still here.</string>
-    <string name="library_browser_unsupported_embedded_tags">Spotube can play this file, but can’t write metadata into this format. The file was not changed.</string>
-    <string name="library_browser_write_access_not_granted">Write access wasn’t granted. Your edits are still here; tap Save to try again.</string>
+    <string name="library_browser_unsupported_embedded_tags">Spotube can play this file, but canâ€™t write metadata into this format. The file was not changed.</string>
+    <string name="library_browser_write_access_not_granted">Write access wasnâ€™t granted. Your edits are still here; tap Save to try again.</string>
     <string name="library_browser_wrong_write_file">Select the same track to grant write access. No files were changed.</string>
     <string name="library_browser_tags_saved">Metadata saved.</string>
 
@@ -179,19 +179,19 @@
     <string name="local_playlist_empty_hint">Add some from your device's local library.</string>
     <string name="local_playlist_not_found">This playlist doesn't exist anymore.</string>
     <string name="local_playlist_add_tracks_title">Add Local Tracks</string>
-    <string name="local_playlist_add_tracks_search_placeholder">Search local tracks…</string>
+    <string name="local_playlist_add_tracks_search_placeholder">Search local tracksâ€¦</string>
     <string name="local_playlist_add_tracks_empty">No local tracks found</string>
     <string name="local_playlist_add_tracks_selected_count">Selected %1$d</string>
     <string name="local_playlist_remove_track">Remove from this playlist</string>
     <string name="local_playlist_delete">Delete playlist</string>
     <string name="local_playlist_delete_title">Delete playlist?</string>
-    <string name="local_playlist_delete_message">“%1$s” will be removed from this device. This can't be undone.</string>
+    <string name="local_playlist_delete_message">â€œ%1$sâ€ will be removed from this device. This can't be undone.</string>
     <string name="local_playlist_picker_title">Add to local playlist</string>
     <string name="local_playlist_picker_empty">No local playlists yet. Create one in the Playlists tab.</string>
     <string name="playlist_transfer_export_action">Export playlist</string>
     <string name="playlist_transfer_import_action">Import playlist</string>
     <string name="playlist_transfer_export_title">Export Playlist</string>
-    <string name="playlist_transfer_export_description">Choose a standard format to save “%1$s”.</string>
+    <string name="playlist_transfer_export_description">Choose a standard format to save â€œ%1$sâ€.</string>
     <string name="playlist_transfer_export_success">Playlist exported</string>
     <string name="playlist_transfer_export_failed">Failed to export playlist</string>
     <string name="playlist_transfer_format_m3u8">M3U8 (Extended M3U)</string>
@@ -203,8 +203,8 @@
     <string name="playlist_transfer_import_title">Import Playlist</string>
     <string name="playlist_transfer_import_summary">%1$d tracks detected (%2$s)</string>
     <string name="playlist_transfer_import_confirm">Import</string>
-    <string name="playlist_transfer_import_importing">Importing tracks…</string>
-    <string name="playlist_transfer_import_result">Imported “%1$s” (%2$d of %3$d tracks matched)</string>
+    <string name="playlist_transfer_import_importing">Importing tracksâ€¦</string>
+    <string name="playlist_transfer_import_result">Imported â€œ%1$sâ€ (%2$d of %3$d tracks matched)</string>
     <string name="playlist_transfer_import_empty">No tracks found in the selected file</string>
     <string name="playlist_transfer_import_failed">Failed to import playlist</string>
     <string name="playlist_transfer_default_name">Imported Playlist</string>
@@ -212,14 +212,14 @@
     <string name="playlist_transfer_bulk_export_action">Export playlists</string>
     <string name="playlist_transfer_bulk_export_title">Bulk Export Playlists</string>
     <string name="playlist_transfer_bulk_export_choose_folder">Choose folder &amp; export (%1$d)</string>
-    <string name="playlist_transfer_bulk_export_exporting">Exporting %1$d of %2$d…</string>
+    <string name="playlist_transfer_bulk_export_exporting">Exporting %1$d of %2$dâ€¦</string>
     <string name="playlist_transfer_bulk_export_result">Exported %1$d of %2$d playlists</string>
     <string name="playlist_transfer_bulk_export_select_all">Select all</string>
     <string name="playlist_transfer_bulk_export_deselect_all">Deselect all</string>
     <string name="playlist_transfer_bulk_export_format_label">Format</string>
     <string name="playlist_transfer_bulk_import_title">Bulk Import Playlists</string>
     <string name="playlist_transfer_bulk_import_summary">%1$d playlists (%2$d total tracks)</string>
-    <string name="playlist_transfer_bulk_import_importing">Importing %1$d of %2$d…</string>
+    <string name="playlist_transfer_bulk_import_importing">Importing %1$d of %2$dâ€¦</string>
     <string name="playlist_transfer_bulk_import_result">Imported %1$d playlists (%2$d of %3$d tracks matched)</string>
     <string name="library_browser_added_to_playlist">Added to local playlist</string>
     <string name="library_browser_add_to_playlist_selected">Add selected to playlist</string>
@@ -227,10 +227,10 @@
     <!-- Local albums & artists (grouped from local track metadata) -->
     <string name="local_album_not_found">This album isn't in your local library anymore.</string>
     <string name="local_artist_not_found">This artist isn't in your local library anymore.</string>
-    <string name="local_album_subtitle">%1$s • %2$s</string>
+    <string name="local_album_subtitle">%1$s â€¢ %2$s</string>
 
     <!-- Downloads -->
-    <string name="downloads_summary">%1$d active • %2$d completed</string>
+    <string name="downloads_summary">%1$d active â€¢ %2$d completed</string>
     <string name="downloads_saved_to">Saved to %1$s</string>
     <string name="downloads_clear_completed">Clear completed</string>
     <string name="downloads_empty">No downloads yet</string>
@@ -314,23 +314,23 @@
     <string name="settings_themes_install">Install theme</string>
     <string name="settings_theme_details">Details</string>
     <string name="settings_themes_check_updates">Check for updates</string>
-    <string name="settings_themes_checking_updates">Checking…</string>
+    <string name="settings_themes_checking_updates">Checkingâ€¦</string>
     <string name="settings_themes_up_to_date">Up to date</string>
     <string name="settings_themes_update_check_failed">Check failed</string>
     <string name="settings_theme_update_available">Update to %1$s</string>
     <string name="settings_themes_discover_title">Discover on GitHub</string>
-    <string name="settings_themes_discover_loading">Loading…</string>
+    <string name="settings_themes_discover_loading">Loadingâ€¦</string>
     <string name="settings_themes_discover_failed">Couldn't load themes</string>
     <string name="settings_themes_discover_rate_limited">GitHub is limiting requests right now. Try again in a few minutes.</string>
     <string name="settings_themes_discover_retry">Retry</string>
     <string name="settings_themes_discover_empty">No themes found</string>
     <string name="settings_themes_discover_load_more">Load more</string>
-    <string name="settings_theme_stars">%1$d ★</string>
-    <string name="settings_theme_releases_loading">Loading releases…</string>
+    <string name="settings_theme_stars">%1$d â˜…</string>
+    <string name="settings_theme_releases_loading">Loading releasesâ€¦</string>
     <string name="settings_theme_releases_failed">Couldn't load the releases.</string>
     <string name="settings_theme_releases_none">None of the releases has a .zip theme package.</string>
     <string name="settings_theme_release_prerelease">Pre-release</string>
-    <string name="settings_theme_downloading">Downloading…</string>
+    <string name="settings_theme_downloading">Downloadingâ€¦</string>
     <string name="settings_theme_download_failed">Couldn't download that file.</string>
     <string name="settings_theme_millennium_name">Millennium</string>
     <string name="settings_theme_accent_label">Accent color</string>
@@ -355,11 +355,11 @@
     <string name="settings_theme_license_show">Show license text</string>
     <string name="settings_theme_license_hide">Hide license text</string>
     <string name="settings_theme_contents">Package</string>
-    <string name="settings_theme_contents_value">%1$d fonts · %2$d icons</string>
+    <string name="settings_theme_contents_value">%1$d fonts Â· %2$d icons</string>
     <string name="settings_theme_warnings">Theme warnings</string>
-    <string name="settings_theme_install_title">Install “%1$s”?</string>
-    <string name="settings_theme_update_title">Update “%1$s”?</string>
-    <string name="settings_theme_replace_title">Replace “%1$s”?</string>
+    <string name="settings_theme_install_title">Install â€œ%1$sâ€?</string>
+    <string name="settings_theme_update_title">Update â€œ%1$sâ€?</string>
+    <string name="settings_theme_replace_title">Replace â€œ%1$sâ€?</string>
     <string name="settings_theme_update_message">An older version is installed (%1$s). Update to %2$s?</string>
     <string name="settings_theme_replace_same_version">Version %1$s is already installed. Replace the installed theme with this copy?</string>
     <string name="settings_theme_replace_downgrade">Installed version %1$s is newer than this one (%2$s). Replace it anyway?</string>
@@ -380,7 +380,7 @@
     <string name="settings_custom_theme_error_image">One of the images is not a valid PNG (max 512 x 512).</string>
     <string name="settings_custom_theme_error_metadata">The theme must declare its name, version and author in theme.json (missing: %1$s).</string>
     <string name="settings_appearance_title">Look &amp; feel</string>
-    <string name="settings_appearance_subtitle_current">Surface material and accent. Current: %1$s · %2$s</string>
+    <string name="settings_appearance_subtitle_current">Surface material and accent. Current: %1$s Â· %2$s</string>
     <string name="settings_appearance_dialog_title">Look &amp; feel</string>
     <string name="settings_appearance_dialog_description">Pick a surface material, then an accent that pairs with it. Every option is a curated combination.</string>
     <string name="settings_appearance_surface_label">Surface</string>
@@ -422,8 +422,8 @@
     <string name="settings_local_media_folders_automatic_both">Download and music cache folders are included automatically.</string>
     <string name="settings_local_media_folders_automatic_downloads">Your download folder is included automatically.</string>
     <string name="settings_local_media_folders_automatic_cache">The music cache folder is included automatically.</string>
-    <string name="settings_local_media_folders_saving">Saving…</string>
-    <string name="settings_local_media_folders_save_error">Couldn’t save folders. Your changes are still here; try again.</string>
+    <string name="settings_local_media_folders_saving">Savingâ€¦</string>
+    <string name="settings_local_media_folders_save_error">Couldnâ€™t save folders. Your changes are still here; try again.</string>
     <plurals name="settings_local_media_folders_count">
         <item quantity="one">%1$d folder</item>
         <item quantity="other">%1$d folders</item>
@@ -442,10 +442,10 @@
     <string name="settings_loudness_normalization_title">Loudness normalization</string>
     <string name="settings_loudness_normalization_subtitle">Play every track at a similar volume: %1$s</string>
     <string name="settings_loudness_normalization_off">Off</string>
-    <string name="settings_loudness_normalization_quiet">Quiet (−23 LUFS)</string>
-    <string name="settings_loudness_normalization_normal">Normal (−14 LUFS)</string>
-    <string name="settings_loudness_normalization_loud">Loud (−11 LUFS)</string>
-    <string name="settings_equalizer_subtitle_on">On · %1$s</string>
+    <string name="settings_loudness_normalization_quiet">Quiet (âˆ’23 LUFS)</string>
+    <string name="settings_loudness_normalization_normal">Normal (âˆ’14 LUFS)</string>
+    <string name="settings_loudness_normalization_loud">Loud (âˆ’11 LUFS)</string>
+    <string name="settings_equalizer_subtitle_on">On Â· %1$s</string>
     <string name="settings_streaming_format_title">Streaming music format</string>
     <string name="settings_streaming_format_subtitle_current">Preferred codec and container for music streaming. Current: %1$s</string>
     <string name="settings_streaming_quality_title">Streaming music quality</string>
@@ -564,13 +564,13 @@
     <string name="plugin_section_file_title">Install from file</string>
     <string name="plugin_section_install">Install</string>
 
-    <string name="plugin_permissions_author_version">• %1$s</string>
+    <string name="plugin_permissions_author_version">â€¢ %1$s</string>
     <string name="plugin_permissions_requested_title">Permissions requested</string>
     <string name="plugin_permissions_none">This plugin requires no special permissions.</string>
     <string name="plugin_permissions_compare_title">Installed vs supplied</string>
     <string name="plugin_permissions_installed_label">Installed</string>
     <string name="plugin_permissions_supplied_label">Supplied</string>
-    <string name="plugin_permissions_api_diff">API %1$s → %2$s</string>
+    <string name="plugin_permissions_api_diff">API %1$s â†’ %2$s</string>
     <string name="plugin_permissions_capability_storage_title">Persistent Storage</string>
     <string name="plugin_permissions_capability_storage_desc">Read and write data to disk</string>
     <string name="plugin_permissions_capability_network_title">Network Requests</string>
@@ -589,9 +589,9 @@
     <string name="settings_jam_server_url">Server URL</string>
     <string name="settings_jam_server_url_invalid">Enter a URL starting with https://</string>
     <string name="settings_jam_server_diagnostics_subtitle">Check the room server before starting a room.</string>
-    <string name="settings_jam_server_note">Jam uses Spotube’s free room server. To self-host, deploy the server from github.com/team-spotube/jam-server and enter its URL.</string>
+    <string name="settings_jam_server_note">Jam uses Spotubeâ€™s free room server. To self-host, deploy the server from github.com/team-spotube/jam-server and enter its URL.</string>
     <string name="settings_jam_server_test">Test connection</string>
-    <string name="settings_jam_server_testing">Testing…</string>
+    <string name="settings_jam_server_testing">Testingâ€¦</string>
     <string name="settings_jam_server_test_ok">Connected in %1$d ms</string>
     <string name="settings_jam_server_test_fail">Failed: %1$s</string>
     <string name="settings_jam_section_connection">Connection</string>
@@ -605,14 +605,14 @@
     <string name="jam_setup_create_hint">Create a room, then share its code with your friends.</string>
     <string name="jam_setup_create_button">Create room</string>
     <string name="jam_setup_join_button">Join room</string>
-    <string name="jam_setup_working">Connecting…</string>
+    <string name="jam_setup_working">Connectingâ€¦</string>
     <string name="jam_setup_code_label">Room code</string>
     <string name="jam_setup_code_placeholder">ABC123</string>
     <string name="jam_connection_host">Server: %1$s</string>
     <string name="jam_connection_missing">Set a room server in Settings to host or join a room.</string>
     <string name="jam_connection_settings">Server settings</string>
     <string name="jam_session_connected">Connected</string>
-    <string name="jam_session_connecting">Reconnecting…</string>
+    <string name="jam_session_connecting">Reconnectingâ€¦</string>
     <string name="jam_invite_copy">Copy code</string>
     <string name="jam_invite_copied">Copied!</string>
     <string name="jam_invite_share">Share</string>
@@ -620,12 +620,12 @@
     <string name="jam_participants_host">Host</string>
     <string name="jam_participants_guest">Listener</string>
     <string name="jam_participants_you">%1$s (you)</string>
-    <string name="jam_participants_waiting">Waiting for listeners…</string>
+    <string name="jam_participants_waiting">Waiting for listenersâ€¦</string>
     <string name="jam_participants_remove">Remove</string>
     <string name="jam_participants_ban">Ban</string>
     <string name="jam_participants_manage">Manage</string>
     <string name="jam_session_leave">Leave room</string>
-    <string name="jam_error_title">Couldn’t connect</string>
+    <string name="jam_error_title">Couldnâ€™t connect</string>
     <string name="jam_error_dismiss">Dismiss</string>
     <string name="jam_error_create">Failed to create jam session</string>
     <string name="jam_error_join">Failed to join jam session</string>
@@ -790,7 +790,7 @@
     <string name="player_equalizer_band_label">%1$s band</string>
     <string name="player_equalizer_preset_custom">Custom</string>
     <string name="player_equalizer_save_preset">Save preset</string>
-    <string name="player_equalizer_delete_preset">Delete “%1$s”</string>
+    <string name="player_equalizer_delete_preset">Delete â€œ%1$sâ€</string>
     <string name="player_equalizer_preset_name">Preset name</string>
     <string name="player_equalizer_preset_name_placeholder">My preset</string>
     <string name="player_equalizer_save">Save</string>
@@ -815,13 +815,13 @@
     <string name="update_action_ignore">Ignore</string>
     <string name="update_action_update">Update</string>
     <string name="app_update_dialog_title">Spotube %1$s is available</string>
-    <string name="app_update_dialog_no_notes">See what’s new in this release on the Spotube downloads page.</string>
+    <string name="app_update_dialog_no_notes">See whatâ€™s new in this release on the Spotube downloads page.</string>
     <string name="theme_update_dialog_title">%1$s %2$s is available</string>
     <string name="theme_update_dialog_current_version">Currently installed: %1$s</string>
-    <string name="theme_update_dialog_no_notes">See what’s new on the theme’s GitHub page.</string>
+    <string name="theme_update_dialog_no_notes">See whatâ€™s new on the themeâ€™s GitHub page.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s is available</string>
     <string name="plugin_update_dialog_current_version">Currently installed: %1$s</string>
-    <string name="plugin_update_dialog_no_notes">See what’s new in this update from the plugin’s page.</string>
+    <string name="plugin_update_dialog_no_notes">See whatâ€™s new in this update from the pluginâ€™s page.</string>
 
     <string name="welcome_skip">Skip</string>
     <string name="welcome_next">Next</string>
@@ -845,7 +845,7 @@
     <string name="welcome_step_guide">Guide</string>
 
     <string name="welcome_guide_title">How to use Spotube</string>
-    <string name="welcome_guide_subtitle">Four quick steps and you’re listening.</string>
+    <string name="welcome_guide_subtitle">Four quick steps and youâ€™re listening.</string>
     <string name="welcome_guide_signin_title">Sign in</string>
     <string name="welcome_guide_signin_desc">Connect your account, or pick your own catalog plugin.</string>
     <string name="welcome_guide_search_title">Search and play</string>
@@ -862,12 +862,12 @@
     <string name="welcome_brand_chip_no_ads">No ads</string>
     <string name="welcome_brand_chip_no_tracking">No telemetry</string>
     <string name="welcome_brand_chip_plugin_powered">Plugin powered</string>
-    <string name="welcome_lets_go">Let’s Go</string>
+    <string name="welcome_lets_go">Letâ€™s Go</string>
 
     <!-- Page 2: donations -->
     <string name="welcome_donate_eyebrow">Supporters keep us going</string>
     <string name="welcome_donate_title">Built with passion. Kept alive by you.</string>
-    <string name="welcome_donate_message">Spotube is 100% free, libre, and open source — no ads, no subscriptions, no tracking. Every feature exists because people like you chose to help keep the code flowing.</string>
+    <string name="welcome_donate_message">Spotube is 100% free, libre, and open source â€” no ads, no subscriptions, no tracking. Every feature exists because people like you chose to help keep the code flowing.</string>
     <string name="welcome_donate_patreon_title">Patreon</string>
     <string name="welcome_donate_patreon_tag">Monthly Sponsor</string>
     <string name="welcome_donate_patreon_subtitle">Support recurring development and infrastructure</string>
@@ -878,15 +878,15 @@
     <string name="welcome_donate_opencollective_tag">Community Fund</string>
     <string name="welcome_donate_opencollective_subtitle">Transparent, community-governed financial backing</string>
     <string name="welcome_donate_thanks">Thank you from the bottom of our hearts for believing in open music.</string>
-    <string name="welcome_donate_optional">Supporting is completely optional — Spotube stays free either way.</string>
+    <string name="welcome_donate_optional">Supporting is completely optional â€” Spotube stays free either way.</string>
     <string name="welcome_donate_action">Sponsor</string>
     <string name="welcome_donate_open_content_description">Open %1$s</string>
 
     <!-- Support / donations -->
     <string name="support_button_label">Support Spotube</string>
     <string name="support_dialog_title">Support Spotube</string>
-    <string name="support_dialog_message">Spotube is free, libre and open source — no ads, no subscriptions, no tracking. If it brings you joy, consider supporting the project.</string>
-    <string name="support_dialog_reminder_hint">You can turn these reminders off in Settings → Support.</string>
+    <string name="support_dialog_message">Spotube is free, libre and open source â€” no ads, no subscriptions, no tracking. If it brings you joy, consider supporting the project.</string>
+    <string name="support_dialog_reminder_hint">You can turn these reminders off in Settings â†’ Support.</string>
     <string name="support_dialog_dismiss">Maybe later</string>
     <string name="settings_support_reminders_title">Support reminders</string>
     <string name="settings_support_reminders_subtitle">Show a gentle reminder to support the project every 7 days.</string>
@@ -911,15 +911,15 @@
     <string name="welcome_plugins_installed_section">Installed Engines</string>
     <string name="welcome_plugins_set_default">Set as default</string>
     <string name="welcome_plugins_builtin_note">NewPipe YouTube and LRCLib Lyrics are built-in and ready to stream out of the box.</string>
-    <string name="welcome_plugins_tip">Manage or add new community plugins anytime in Settings → Plugins.</string>
+    <string name="welcome_plugins_tip">Manage or add new community plugins anytime in Settings â†’ Plugins.</string>
 
     <!-- Page 4: how it works -->
     <string name="welcome_how_eyebrow">Retro-Modern Architecture</string>
     <string name="welcome_how_title">Pure Hi-Fi, zero middlemen</string>
-    <string name="welcome_how_subtitle">Here’s how Spotube orchestrates decentralized playback directly on your machine.</string>
-    <string name="welcome_how_status_badge">DIRECT PEER-TO-PEER • 256 KBPS OPUS</string>
+    <string name="welcome_how_subtitle">Hereâ€™s how Spotube orchestrates decentralized playback directly on your machine.</string>
+    <string name="welcome_how_status_badge">DIRECT PEER-TO-PEER â€¢ 256 KBPS OPUS</string>
     <string name="welcome_how_mockup_title">Blue hour</string>
-    <string name="welcome_how_mockup_artist">Spotube · player demonstration</string>
+    <string name="welcome_how_mockup_artist">Spotube Â· player demonstration</string>
     <string name="welcome_how_mockup_lyric">A little music for the moments in between.</string>
     <string name="welcome_how_step_search_title">1. Decentralized Discovery</string>
     <string name="welcome_how_step_search_desc">Queries go straight to your chosen catalog plugin. Spotube never profiles your taste.</string>
@@ -929,7 +929,7 @@
     <string name="welcome_how_step_playback_desc">Decoded and cached locally with equalizer controls and optional offline download.</string>
     <string name="welcome_how_step_lyrics_title">4. Synced Lyrics &amp; Jam</string>
     <string name="welcome_how_step_lyrics_desc">Karaoke lyrics track the playback timestamp, with LAN remote control and Group Jam.</string>
-    <string name="welcome_how_footer">No middleman servers. Playback happens right on your device — private by design.</string>
+    <string name="welcome_how_footer">No middleman servers. Playback happens right on your device â€” private by design.</string>
 
     <!-- Devices: play destination picker -->
     <string name="devices_destination_title">Choose a device</string>
@@ -993,7 +993,7 @@
 
     <!-- Group Jam: connection errors -->
     <string name="jam_error_no_server">No jam server configured</string>
-    <string name="jam_error_server_unreachable">Couldn’t reach the jam server. Check your network or the server URL in Settings → Jam.</string>
+    <string name="jam_error_server_unreachable">Couldnâ€™t reach the jam server. Check your network or the server URL in Settings â†’ Jam.</string>
     <string name="jam_error_server_incompatible">The jam server runs an incompatible version.</string>
     <string name="jam_error_room_not_found">No room with that code. Check it and try again.</string>
     <string name="jam_error_room_full">This room is full.</string>
@@ -1066,7 +1066,7 @@
     <!-- Settings: audio format/quality labels -->
     <string name="settings_audio_format_label">%1$s in %2$s</string>
     <string name="settings_audio_quality_lossy">%1$d kbps</string>
-    <string name="settings_audio_quality_lossless">%1$s kHz • %2$d ch</string>
+    <string name="settings_audio_quality_lossless">%1$s kHz â€¢ %2$d ch</string>
     <string name="search_error_no_metadata_plugin">No metadata plugin selected</string>
 
     <!-- Common -->
@@ -1233,7 +1233,7 @@
     <string name="player_sleep_timer_start">Start</string>
     <string name="player_track_details_stream_mismatch">The playback URL was resolved with different streaming settings. The highlighted stream matches your current preference; the active URL refreshes on the next stream request.</string>
     <string name="player_track_details_matched_source">Matched audio source</string>
-    <string name="player_track_details_loading_source">Loading matched source…</string>
+    <string name="player_track_details_loading_source">Loading matched sourceâ€¦</string>
     <string name="player_track_details_source_not_needed">A matched remote source is not needed while playing the local cached file.</string>
     <string name="player_track_details_no_source">No matched source is available.</string>
     <string name="player_track_details_no_cached_source">No matched audio source is cached for this track.</string>
@@ -1241,7 +1241,7 @@
     <string name="player_track_details_load_failed">Failed to load track details.</string>
     <string name="player_track_details_available_streams">Available streams</string>
     <string name="player_track_details_served_from_cache_description">This track is being served from the local cache. Stream variants are not used for this playback.</string>
-    <string name="player_track_details_loading_streams">Loading streams…</string>
+    <string name="player_track_details_loading_streams">Loading streamsâ€¦</string>
     <string name="player_track_details_no_streams">No streams are available for this source.</string>
     <string name="player_track_details_selected_stream_content_description">Currently selected stream</string>
     <string name="player_track_details_matches_preference">Matches your streaming format &amp; quality preference</string>
@@ -1272,7 +1272,7 @@
 
     <!-- Alternative track -->
     <string name="alternative_track_title">Alternative Sources</string>
-    <string name="alternative_track_search_placeholder">Search audio sources…</string>
+    <string name="alternative_track_search_placeholder">Search audio sourcesâ€¦</string>
     <string name="alternative_track_search_action">Search</string>
     <string name="alternative_track_search_clear">Clear search</string>
     <string name="alternative_track_no_track">No track currently playing</string>
@@ -1289,7 +1289,7 @@
     <string name="queue_participant_remove_suggestions_description">Remove every track they added to the queue</string>
     <string name="queue_reorder_content_description">Reorder</string>
     <string name="queue_remove_from_queue">Remove from queue</string>
-    <string name="queue_item_subtitle_added_by">%1$s • Added by %2$s</string>
+    <string name="queue_item_subtitle_added_by">%1$s â€¢ Added by %2$s</string>
 
     <!-- Playlist -->
     <string name="playlist_owner_unknown">Unknown</string>
@@ -1407,12 +1407,12 @@
     <string name="nav_group_connect">Connect</string>
     <string name="nav_devices">Devices</string>
     <plurals name="connect_jam_hosting">
-        <item quantity="one">Hosting · %1$d listener</item>
-        <item quantity="other">Hosting · %1$d listeners</item>
+        <item quantity="one">Hosting Â· %1$d listener</item>
+        <item quantity="other">Hosting Â· %1$d listeners</item>
     </plurals>
     <plurals name="connect_jam_joined">
-        <item quantity="one">In a Jam · %1$d listener</item>
-        <item quantity="other">In a Jam · %1$d listeners</item>
+        <item quantity="one">In a Jam Â· %1$d listener</item>
+        <item quantity="other">In a Jam Â· %1$d listeners</item>
     </plurals>
 
     <!-- System tray (desktop) -->
@@ -1450,4 +1450,23 @@
     <string name="media_browser_featured">Featured</string>
     <string name="media_browser_saved_tracks">Saved Tracks</string>
     <string name="media_browser_top_tracks">Top Tracks</string>
-</resources>
+    <string name="search_browse_all">Browse all</string>
+    <string name="search_browse_empty">No categories available</string>
+    <string name="search_recent_searches">Recent searches</string>
+    <string name="explicit_label">Explicit</string>
+    <string name="collection_details_spotify_verified">Spotify</string>
+    <string name="collection_details_duration_hours_minutes">%1$d hr %2$d min</string>
+    <string name="collection_details_duration_minutes">%1$d min</string>
+    <string name="collection_details_stats_join">%1$s · %2$s</string>
+    <plurals name="collection_details_track_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="spotify_greeting_morning">Good morning</string>
+    <string name="spotify_greeting_afternoon">Good afternoon</string>
+    <string name="spotify_greeting_evening">Good evening</string>
+    <string name="spotify_filter_all">All</string>
+    <string name="home_your_playlists">Your playlists</string>
+    <string name="home_your_albums">Your albums</string>
+    <string name="home_filter_empty_title">Nothing here yet</string>
+    <string name="home_filter_empty_subtitle">No content is available for this filter right now.</string></resources>

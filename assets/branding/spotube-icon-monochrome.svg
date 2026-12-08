@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <mask id="mono" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#000000"/>
+      <path d="M 239.5 619.2 A 290 290 0 1 1 784.5 619.2" fill="none"
+            stroke="#ffffff" stroke-width="84" stroke-linecap="round"/>
+      <rect x="130" y="535" width="160" height="310" rx="80" fill="#ffffff"/>
+      <rect x="734" y="535" width="160" height="310" rx="80" fill="#ffffff"/>
+      <rect x="164" y="569" width="92" height="242" rx="46" fill="#000000"/>
+      <rect x="768" y="569" width="92" height="242" rx="46" fill="#000000"/>
+      <path d="M 460 500 L 460 700 L 630 600 Z" fill="#ffffff" stroke="#ffffff"
+            stroke-width="18" stroke-linejoin="round"/>
+    </mask>
+</defs>
+  <rect width="1024" height="1024" fill="#ffffff" mask="url(#mono)"/>
+</svg>

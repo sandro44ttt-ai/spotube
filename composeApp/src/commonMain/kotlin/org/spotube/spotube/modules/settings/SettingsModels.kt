@@ -48,7 +48,7 @@ data class UserSettings(
     val country: CountryCode = CountryCode.BD,
 
     // Appearance
-    val theme: Theme = Theme.SYSTEM,
+    val theme: Theme = Theme.DARK,
     val palette: MillenniumPalette = MillenniumPalette.Blue,
     /**
      * Selected theme: `builtin:millennium` (the plain Millennium look, whose accent is [palette]), `builtin:modern`, or the

@@ -17,17 +17,17 @@ fun AvatarListTile(
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     isBlacklisted: Boolean = false,
-    imageModel: Any? = null
+    imageModel: Any? = imageURL
 ) {
     PlayableListTile(
         title = title,
         subtitle = subtitle,
         imageURL = imageURL,
+        imageModel = imageModel,
         onClick = onClick,
         modifier = modifier,
         imageShape = CircleShape,
         placeholderIcon = Iconsax.User,
-        isBlacklisted = isBlacklisted,
-        imageModel = imageModel ?: imageURL
+        isBlacklisted = isBlacklisted
     )
 }

@@ -23,6 +23,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import org.spotube.plugin_interfaces.plugin_apis.metadata.album.MetadataAlbum
 import org.spotube.plugin_interfaces.plugin_apis.metadata.artist.MetadataArtist
+import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseGenre
+import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseSection
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationStrategy
 import org.spotube.plugin_interfaces.plugin_apis.metadata.playlist.MetadataPlaylist
 import org.spotube.plugin_interfaces.plugin_apis.metadata.search.MetadataSearchResult
@@ -46,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.spotube.spotube.core.i18n.getString
 import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.common_unknown_error
 import spotube.composeapp.generated.resources.search_error_capabilities
 import spotube.composeapp.generated.resources.search_error_search
 import spotube.composeapp.generated.resources.search_error_tracks
@@ -66,6 +69,12 @@ data class SearchScreenState(
     val supportedSearchTypes: List<MetadataSupportedSearchType> = emptyList(),
     val selectedSearchType: MetadataSupportedSearchType? = null,
     val isLoadingSearchTypes: Boolean = false,
+    val genres: List<MetadataBrowseGenre> = emptyList(),
+    val isLoadingGenres: Boolean = false,
+    val selectedGenre: MetadataBrowseGenre? = null,
+    val genreSections: List<MetadataBrowseSection> = emptyList(),
+    val isLoadingGenre: Boolean = false,
+    val genreError: String? = null,
     val recentSearches: List<String> = emptyList(),
     val tracks: SearchPagedState<MetadataTrack> = SearchPagedState(),
     val albums: SearchPagedState<MetadataAlbum.Basic> = SearchPagedState(),
@@ -122,7 +131,24 @@ class SearchScreenViewModel(
         }
 
         loadSupportedSearchTypes()
+        loadGenres()
         viewModelScope.launch { loadCurrentUser() }
+    }
+
+    private fun loadGenres() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoadingGenres = true)
+            runCatching { repository.browseGenres() }
+                .onSuccess { genres ->
+                    _state.value = _state.value.copy(
+                        genres = genres,
+                        isLoadingGenres = false)
+                }
+                .onFailure { e ->
+                    logger.e(e) { "Failed to load browse genres" }
+                    _state.value = _state.value.copy(isLoadingGenres = false)
+                }
+        }
     }
 
     private suspend fun loadCurrentUser() {
@@ -134,7 +160,12 @@ class SearchScreenViewModel(
     }
 
     fun onQueryChange(query: String) {
-        _state.value = _state.value.copy(query = query)
+        _state.value = _state.value.copy(
+            query = query,
+            selectedGenre = null,
+            genreSections = emptyList(),
+            isLoadingGenre = false,
+            genreError = null)
         queryJob?.cancel()
         queryJob = viewModelScope.launch {
             delay(QUERY_DEBOUNCE_MS)
@@ -144,12 +175,54 @@ class SearchScreenViewModel(
     }
 
     fun applyRecentSearch(query: String) {
-        _state.value = _state.value.copy(query = query)
+        _state.value = _state.value.copy(
+            query = query,
+            selectedGenre = null,
+            genreSections = emptyList(),
+            isLoadingGenre = false,
+            genreError = null)
         queryJob?.cancel()
         viewModelScope.launch {
             saveRecentSearch(query)
             refreshCurrentSelection(reset = true)
         }
+    }
+
+    fun openGenre(genre: MetadataBrowseGenre) {
+        queryJob?.cancel()
+        _state.value = _state.value.copy(
+            query = "",
+            selectedGenre = genre,
+            genreSections = emptyList(),
+            isLoadingGenre = true,
+            genreError = null,
+            tracks = SearchPagedState(),
+            albums = SearchPagedState(),
+            artists = SearchPagedState(),
+            playlists = SearchPagedState(),
+            users = SearchPagedState())
+        viewModelScope.launch {
+            runCatching { repository.browseGenre(genre.id) }
+                .onSuccess { result ->
+                    _state.value = _state.value.copy(
+                        genreSections = result.items,
+                        isLoadingGenre = false)
+                }
+                .onFailure { error ->
+                    logger.e(error) { "Failed to load genre ${genre.id}" }
+                    _state.value = _state.value.copy(
+                        isLoadingGenre = false,
+                        genreError = error.message ?: getString(Res.string.common_unknown_error))
+                }
+        }
+    }
+
+    fun closeGenre() {
+        _state.value = _state.value.copy(
+            selectedGenre = null,
+            genreSections = emptyList(),
+            isLoadingGenre = false,
+            genreError = null)
     }
 
     fun clearQuery() {

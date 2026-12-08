@@ -19,11 +19,6 @@ package org.spotube.spotube.core.ui.component
 
 
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ContentSlots
-import org.spotube.spotube.core.ui.theming.engine.TrackRowProps
-import org.spotube.spotube.core.ui.theming.appBackground
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.millennium.adaptive.WindowBreakpoints
 import androidx.compose.animation.AnimatedContent
@@ -47,7 +42,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,11 +50,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.ui.state.ToggleableState
 import org.spotube.millennium.composables.MillenniumCard
 import org.spotube.millennium.composables.MillenniumCheckbox
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumListTile
@@ -69,7 +64,6 @@ import org.spotube.millennium.composables.MillenniumTextField
 import org.spotube.millennium.composables.MillenniumTriStateCheckbox
 
 import org.spotube.spotube.core.ui.theming.AppTheme
-import org.spotube.spotube.core.ui.theming.engine.ThemeItemScope
 import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,22 +76,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
+import androidx.compose.ui.unit.sp
+import org.spotube.spotube.core.ui.component.spotify.SpotifyExplicitBadge
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -132,6 +128,8 @@ private val CompactTrackListBreakpoint = 600.dp
 private val LargeTrackListBreakpoint = 840.dp
 private const val ShimmerRowCount = 6
 
+private val TrackCardOuterPadding = 8.dp
+private val TrackCardInnerPadding = 12.dp
 private const val TrackCardTopKey = "track-card-top"
 private const val TrackCardRowKeyPrefix = "track-card-row:"
 private const val TrackCardFooterKey = "track-card-footer"
@@ -205,6 +203,7 @@ fun TrackList(
     contentPadding: PaddingValues = PaddingValues(bottom = LocalAppShellBottomInset.current),
     simplified: Boolean = false,
     scrollable: Boolean = true,
+    flat: Boolean = false,
     state: LazyListState? = null) {
     val filterState = rememberTextFieldState()
     val filterQuery = filterState.text.toString()
@@ -265,74 +264,63 @@ fun TrackList(
     val showIndex = widthBreakpoint isAtLeast WindowBreakpoints.Expanded
     val showAlbum = !isCompact
     val useDropdownForOptions = isDesktop && !isCompact
-    val cardLook = AppComponents.slot(ContentSlots.TrackListCard)[AppState.Default]
 
     val trackRow: @Composable (Int, MetadataTrack) -> Unit = { displayedIndex, track ->
-        val isCurrent = track.id == currentTrackId
-        // Lets JSON themes style the current row (`ctx.item.current` / `ctx.item.playing`); free when unused.
-        val itemContext = remember(isCurrent, isCurrent && isCurrentTrackPlaying) {
-            mapOf("current" to isCurrent, "playing" to (isCurrent && isCurrentTrackPlaying))
-        }
-        ThemeItemScope(itemContext) {
-            TrackListRow(
-                index = displayedIndex + 1,
-                track = track,
-                showIndex = showIndex,
-                showAlbum = showAlbum,
-                useDropdownForOptions = useDropdownForOptions,
-                isCurrentTrack = track.id == currentTrackId,
-                // Only the current row depends on it, so play/pause/buffering flips don't recompose every row.
-                isCurrentTrackPlaying = isCurrentTrackPlaying && track.id == currentTrackId,
-                isSelectionMode = isSelectionMode,
-                isSelected = selectedTrackIds.contains(track.id),
-                onTrackClick = {
-                    if (isSelectionMode) {
-                        selectedTrackIds =
-                            if (selectedTrackIds.contains(track.id)) {
-                                selectedTrackIds - track.id
-                            } else {
-                                selectedTrackIds + track.id
-                            }
-                    } else if (isJamGuest) {
-                        onTrackOptionsAction(track, TrackOptionsAction.AddToJam)
-                    } else {
-                        onTrackClick(track)
-                    }
-                },
-                onLongClick = {
-                    if (!isSelectionMode) {
-                        isSelectionMode = true
-                        selectedTrackIds = setOf(track.id)
-                    } else {
-                        selectedTrackIds = if (selectedTrackIds.contains(track.id)) {
+        TrackListRow(
+            index = displayedIndex + 1,
+            track = track,
+            showIndex = showIndex,
+            showAlbum = showAlbum,
+            showDuration = !isCompact,
+            useDropdownForOptions = useDropdownForOptions,
+            isCurrentTrack = track.id == currentTrackId,
+            // Only the current row depends on it, so play/pause/buffering flips don't recompose every row.
+            isCurrentTrackPlaying = isCurrentTrackPlaying && track.id == currentTrackId,
+            isSelectionMode = isSelectionMode,
+            isSelected = selectedTrackIds.contains(track.id),
+            onTrackClick = {
+                if (isSelectionMode) {
+                    selectedTrackIds =
+                        if (selectedTrackIds.contains(track.id)) {
                             selectedTrackIds - track.id
                         } else {
                             selectedTrackIds + track.id
                         }
-                    }
-                },
-                onSelectionToggle = { checked ->
+                } else if (isJamGuest) {
+                    onTrackOptionsAction(track, TrackOptionsAction.AddToJam)
+                } else {
+                    onTrackClick(track)
+                }
+            },
+            onLongClick = {
+                if (!useDropdownForOptions && !isSelectionMode) {
                     isSelectionMode = true
-                    selectedTrackIds = if (checked) {
-                        selectedTrackIds + track.id
-                    } else {
-                        selectedTrackIds - track.id
-                    }
-                },
-                onTrackOptionsAction = { action ->
-                    onTrackOptionsAction(
-                        track,
-                        action
-                    )
-                },
-                trackOptionsState = trackOptionsState(track),
-                isInJam = isInJam,
-                isJamGuest = isJamGuest,
-                onShowOptionsClick = { selectedTrackForOptions = track },
-                onArtistClick = onArtistClick,
-                onAlbumClick = onAlbumClick,
-                onArtistsOverflowClick = { onArtistsOverflowClick(track) })
-        }
+                    selectedTrackIds = setOf(track.id)
+                } else if (!useDropdownForOptions) {
+                    selectedTrackForOptions = track
+                }
+            },
+            onSelectionToggle = { checked ->
+                isSelectionMode = true
+                selectedTrackIds = if (checked) {
+                    selectedTrackIds + track.id
+                } else {
+                    selectedTrackIds - track.id
+                }
+            },
+            onTrackOptionsAction = { action ->
+                onTrackOptionsAction(
+                    track,
+                    action
+                )
+            },
+            trackOptionsState = trackOptionsState(track),
+            isInJam = isInJam,
+            isJamGuest = isJamGuest,
+            onShowOptionsClick = { selectedTrackForOptions = track },
+            onArtistClick = onArtistClick,
+            onAlbumClick = onAlbumClick,
+            onArtistsOverflowClick = { onArtistsOverflowClick(track) })
     }
 
     // Shimmer, error, empty and next-page rows at the end of the card.
@@ -341,12 +329,13 @@ fun TrackList(
             repeat(ShimmerRowCount) { shimmerIndex ->
                 if (visibleTracks.isNotEmpty() || shimmerIndex > 0) {
                     MillenniumSeparator(
-                        modifier = Modifier.padding(horizontal = cardLook.separatorInset))
+                        modifier = Modifier.padding(horizontal = 8.dp))
                 }
                 ShimmerTrackListRow(
                     index = shimmerIndex + 1,
                     showIndex = showIndex,
                     showAlbum = showAlbum,
+                    showDuration = !isCompact,
                     useDropdownForOptions = useDropdownForOptions)
             }
         }
@@ -354,7 +343,7 @@ fun TrackList(
         if (error != null) {
             if (visibleTracks.isNotEmpty()) {
                 MillenniumSeparator(
-                    modifier = Modifier.padding(horizontal = cardLook.separatorInset))
+                    modifier = Modifier.padding(horizontal = 8.dp))
             }
             TrackListFeedbackRow(
                 message = error,
@@ -368,35 +357,27 @@ fun TrackList(
         if (isLoadingNextPage) {
             if (visibleTracks.isNotEmpty()) {
                 MillenniumSeparator(
-                    modifier = Modifier.padding(horizontal = cardLook.separatorInset))
+                    modifier = Modifier.padding(horizontal = 8.dp))
             }
             ShimmerTrackListRow(
                 index = visibleTracks.size + 1,
                 showIndex = showIndex,
                 showAlbum = showAlbum,
+                showDuration = !isCompact,
                 useDropdownForOptions = useDropdownForOptions)
         }
     }
 
     val trackCardContent: @Composable () -> Unit = {
-        MillenniumCard(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = cardLook.outerPadding),
-            contentPadding = PaddingValues(0.dp)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = cardLook.innerPadding, bottom = cardLook.innerPadding)
-            ) {
-                visibleTracks.forEachIndexed { displayedIndex, track ->
-                    if (displayedIndex > 0) {
-                        MillenniumSeparator()
-                    }
-                    trackRow(displayedIndex, track)
-                }
-                trackCardFooter()
+                .padding(vertical = TrackCardOuterPadding)
+        ) {
+            visibleTracks.forEachIndexed { displayedIndex, track ->
+                trackRow(displayedIndex, track)
             }
+            trackCardFooter()
         }
     }
 
@@ -456,7 +437,7 @@ fun TrackList(
                             MillenniumIconButton(
                                 onClick = onClick,
                                 style = MillenniumIconButtonStyle.Quiet) {
-                                AppIcon(
+                                MillenniumIcon(
                                     imageVector = Iconsax.IconsaxSort,
                                     contentDescription = stringResource(Res.string.track_list_sort))
                             }
@@ -510,8 +491,8 @@ fun TrackList(
                             MillenniumIconButton(
                                 onClick = onClick,
                                 style = MillenniumIconButtonStyle.Quiet) {
-                                AppIcon(
-                                    imageVector = Iconsax.Iconsax3DotsMore,
+                                MillenniumIcon(
+                                    imageVector = Iconsax.SpotifyMoreVertical,
                                     contentDescription = stringResource(Res.string.track_list_bulk_actions))
                             }
                         })
@@ -521,48 +502,46 @@ fun TrackList(
     }
 
     if (scrollable) {
-        val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
-        val listContentPadding = PaddingValues(
-            start = contentPadding.calculateLeftPadding(layoutDirection),
-            top = contentPadding.calculateTopPadding() + 8.dp,
-            end = contentPadding.calculateRightPadding(layoutDirection),
-            bottom = contentPadding.calculateBottomPadding()
-        )
-        Box(modifier = modifier.fillMaxWidth().clipToBounds()) {
+        Box(modifier = modifier.fillMaxWidth()) {
           Box(
               modifier = Modifier
                   .widthIn(max = 1280.dp)
                   .align(Alignment.TopCenter)
-                  .clipToBounds()
-                  .padding(horizontal = if (isCompact) 6.dp else 16.dp)) {
+                  .padding(
+                      horizontal = if (flat) 0.dp else if (isCompact) 6.dp else 16.dp,
+                      vertical = if (flat) 0.dp else 8.dp)) {
             // Rows are separate lazy items (only on-screen ones are composed, #3200), so the card
             // they sit on is drawn once behind the list, spanning the card's laid-out items.
-            MillenniumCard(
-                modifier = Modifier
-                    .matchParentSize()
-                    .trackCardBounds(listState, with(density) { cardLook.outerPadding.roundToPx() }),
-                contentPadding = PaddingValues(0.dp)) {}
+            if (!flat) {
+                MillenniumCard(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .trackCardBounds(listState, with(density) { TrackCardOuterPadding.roundToPx() }),
+                    contentPadding = PaddingValues(0.dp)) {}
+            }
             // No arrangement spacing: it would also open gaps between the card's rows. The 2.dp
             // gaps around the card are applied to the items before and after it instead.
             LazyColumn(
                 state = listState,
-                contentPadding = listContentPadding) {
+                contentPadding = contentPadding) {
                 if (headerContent != null) {
                     item {
-                        Box(Modifier.padding(bottom = 2.dp)) { headerContent() }
+                        Box(Modifier.padding(bottom = if (flat) 0.dp else 2.dp)) { headerContent() }
                     }
                 }
                 if (!simplified) {
                     item { Box(Modifier.padding(bottom = 2.dp)) { filterSortRow() } }
                 }
-                item(key = TrackCardTopKey) {
-                    Spacer(Modifier.fillMaxWidth().height(cardLook.outerPadding + cardLook.innerPadding))
+                if (!flat) {
+                    item(key = TrackCardTopKey) {
+                        Spacer(Modifier.fillMaxWidth().height(TrackCardOuterPadding + TrackCardInnerPadding))
+                    }
                 }
                 // Plugin ids can repeat (the same track twice in a playlist).
                 val rowKeys = uniqueLazyKeys(visibleTracks) { it.id }
                 items(visibleTracks.size, key = { TrackCardRowKeyPrefix + rowKeys[it] }) { displayedIndex ->
                     Column(Modifier.fillMaxWidth()) {
-                        if (displayedIndex > 0) {
+                        if (!flat && displayedIndex > 0) {
                             MillenniumSeparator()
                         }
                         trackRow(displayedIndex, visibleTracks[displayedIndex])
@@ -571,8 +550,10 @@ fun TrackList(
                 item(key = TrackCardFooterKey) {
                     Column(Modifier.fillMaxWidth()) { trackCardFooter() }
                 }
-                item(key = TrackCardBottomKey) {
-                    Spacer(Modifier.fillMaxWidth().height(cardLook.innerPadding + cardLook.outerPadding))
+                if (!flat) {
+                    item(key = TrackCardBottomKey) {
+                        Spacer(Modifier.fillMaxWidth().height(TrackCardInnerPadding + TrackCardOuterPadding))
+                    }
                 }
                 if (footerContent != null) {
                     item {
@@ -597,7 +578,9 @@ fun TrackList(
                         isJamGuest = isJamGuest)
                 }
             }
-            VerticalScrollbar(listState, modifier = Modifier.align(Alignment.CenterEnd))
+            if (!flat) {
+                VerticalScrollbar(listState, modifier = Modifier.align(Alignment.CenterEnd))
+            }
         }
     } else {
         Column(
@@ -640,6 +623,7 @@ private fun TrackListRow(
     track: MetadataTrack,
     showIndex: Boolean,
     showAlbum: Boolean,
+    showDuration: Boolean,
     useDropdownForOptions: Boolean,
     isCurrentTrack: Boolean,
     isCurrentTrackPlaying: Boolean,
@@ -661,52 +645,52 @@ private fun TrackListRow(
     val isArtworkHovered by artworkInteractionSource.collectIsHoveredAsState()
     val rowInteractionSource = remember { MutableInteractionSource() }
     val isRowHovered by rowInteractionSource.collectIsHoveredAsState()
-    // One precompiled lookup per row (rows sit in a ThemeItemScope, so `ctx.item.*` rules apply to it).
-    val look = AppComponents.slot(ContentSlots.TrackRow)[
-        when {
-            isSelected || isCurrentTrack -> AppState.Selected
-            trackOptionsState.isBlacklisted -> AppState.Error
-            else -> AppState.Default
-        }
-    ]
+    val rowBackgroundColor = when {
+        isSelected -> AppTheme.colors.secondary.copy(alpha = 0.12f)
+        isCurrentTrack && isCurrentTrackPlaying -> AppTheme.colors.primaryContainer
+        isCurrentTrack -> AppTheme.colors.surfaceVariant
+        trackOptionsState.isBlacklisted -> AppTheme.colors.error.copy(alpha = 0.1f)
+        else -> Color.Transparent
+    }
 
-    var contextMenuOpen by remember { mutableStateOf(false) }
-    var contextMenuOffset by remember { mutableStateOf<Offset?>(null) }
-
-    Box(modifier = modifier) {
-        MillenniumListTile(
-            modifier = Modifier.combinedClickable(
-                interactionSource = rowInteractionSource,
-                indication = null,
-                onClick = onTrackClick,
-                onLongClick = onLongClick
-            ),
-            selected = isSelected || isCurrentTrack,
-            background = look.background,
-            selectedBackground = look.selectedBackground,
-            onClick = null,
-            onRightClick = { point ->
-                contextMenuOffset = point
-                contextMenuOpen = true
-            },
+    MillenniumListTile(
+        modifier = modifier,
+        selected = isSelected || isCurrentTrack,
+        onClick = onTrackClick,
+        background = SolidColor(Color.Transparent),
+        shape = RoundedCornerShape(0.dp),
+        borderWidth = 0.dp,
+        borderColor = Color.Transparent,
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+        minimumHeight = 64.dp,
         title = {
             TextWithShimmer(
                 text = track.title,
-                style = look.titleStyle,
+                style = AppTheme.typography.titleMedium.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis)
         },
         subtitle = {
-            ArtistChips(
-                look = look,
-                artists = track.artists,
-                onArtistClick = onArtistClick,
-                onArtistsOverflowClick = onArtistsOverflowClick)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (track.explicit == true) {
+                    SpotifyExplicitBadge(label = stringResource(Res.string.explicit_label))
+                }
+                ArtistChips(
+                    artists = track.artists,
+                    onArtistClick = onArtistClick,
+                    onArtistsOverflowClick = onArtistsOverflowClick,
+                    modifier = Modifier.weight(1f))
+            }
         },
         leading = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(look.leadingSpacing)) {
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (isSelectionMode) {
                     MillenniumCheckbox(
                         checked = isSelected,
@@ -715,7 +699,7 @@ private fun TrackListRow(
                         modifier = Modifier.shimmerApply())
                 } else if (showIndex) {
                     Box(
-                        modifier = Modifier.width(look.indexWidth),
+                        modifier = Modifier.width(30.dp),
                         contentAlignment = Alignment.Center) {
                         AnimatedContent(
                             targetState = isRowHovered,
@@ -730,8 +714,9 @@ private fun TrackListRow(
                             } else {
                                 TextWithShimmer(
                                     text = index.toString(),
-                                    style = look.indexStyle,
-                                    textAlign = TextAlign.Center)
+                                    style = AppTheme.typography.labelMedium,
+                                    textAlign = TextAlign.Center,
+                                    color = AppTheme.colors.onSurfaceVariant)
                             }
                         }
                     }
@@ -739,8 +724,8 @@ private fun TrackListRow(
 
                 Box(
                     modifier = Modifier
-                        .size(look.artworkSize)
-                        .clip(look.artworkShape)
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(4.dp))
                         .hoverable(interactionSource = artworkInteractionSource),
                     contentAlignment = Alignment.Center) {
                     val imageUrl = (track.album?.thumbnails ?: track.thumbnails)?.firstOrNull()?.url
@@ -763,13 +748,13 @@ private fun TrackListRow(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(look.artworkOverlay),
+                                .background(Color.Black.copy(alpha = 0.10f)),
                             contentAlignment = Alignment.Center) {
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = if (isCurrentTrack && isCurrentTrackPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                                 contentDescription = if (isCurrentTrack && isCurrentTrackPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description),
-                                tint = look.overlayIconTint,
-                                modifier = Modifier.size(look.overlayIconSize).shimmerApply())
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp).shimmerApply())
                         }
                     }
                 }
@@ -778,20 +763,21 @@ private fun TrackListRow(
         trailing = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(look.trailingSpacing)) {
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showAlbum && track.album != null) {
                     val interactionSource = remember { MutableInteractionSource() }
                     val isHovered by interactionSource.collectIsHoveredAsState()
                     val isPressed by interactionSource.collectIsPressedAsState()
-                    val underlineColor = look.albumStyle.color.takeIf { it != Color.Unspecified } ?: AppTheme.colors.primary
+                    val colorScheme = AppTheme.colors
 
                     TextWithShimmer(
                         text = track.album!!.title,
-                        style = look.albumStyle,
+                        style = AppTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                        color = SpotifyTokens.Muted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                            .widthIn(max = look.albumMaxWidth)
+                            .widthIn(max = 220.dp)
                             .hoverable(interactionSource)
                             .clickable(
                                 indication = null,
@@ -803,7 +789,7 @@ private fun TrackListRow(
                                         onDrawWithContent {
                                             drawContent()
                                             drawLine(
-                                                color = underlineColor,
+                                                color = colorScheme.primary,
                                                 start = Offset(0f, size.height - underlineHeight),
                                                 end = Offset(size.width, size.height - underlineHeight),
                                                 strokeWidth = underlineHeight)
@@ -814,11 +800,14 @@ private fun TrackListRow(
                                 }))
                 }
 
-                TextWithShimmer(
-                    text = track.durationMs.toDurationString(),
-                    style = look.durationStyle,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.width(look.durationWidth))
+                if (showDuration) {
+                    TextWithShimmer(
+                        text = track.durationMs.toDurationString(),
+                        style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        textAlign = TextAlign.End,
+                        color = SpotifyTokens.Muted,
+                        modifier = Modifier.width(56.dp))
+                }
 
                 if (useDropdownForOptions) {
                     TrackOptions(
@@ -832,50 +821,26 @@ private fun TrackListRow(
                     MillenniumIconButton(
                         onClick = onShowOptionsClick,
                         style = MillenniumIconButtonStyle.Quiet) {
-                        AppIcon(
-                            imageVector = Iconsax.Iconsax3DotsMore,
+                        MillenniumIcon(
+                            imageVector = Iconsax.SpotifyMoreVertical,
                             contentDescription = stringResource(Res.string.track_options_title))
                     }
                 }
             }
         })
-
-        contextMenuOffset?.let { point ->
-            AdaptiveDropdownBottomSheet(
-                expanded = contextMenuOpen,
-                onExpandedChange = {
-                    contextMenuOpen = it
-                    if (!it) contextMenuOffset = null
-                },
-                items = buildTrackMenuItems(
-                    track = track,
-                    state = trackOptionsState,
-                    onAction = onTrackOptionsAction,
-                    onAlbumClick = { track.album?.let { onAlbumClick(it) } },
-                    isInJam = isInJam,
-                    isJamGuest = isJamGuest
-                ),
-                headerDisplayMode = HeaderDisplayMode.OnlyInBottomSheet,
-                header = { TrackOptionsSheetHeader(track = track) },
-                passThroughOutsideClicks = true,
-                modifier = Modifier.offset { IntOffset(point.x.roundToInt(), point.y.roundToInt()) },
-                trigger = { Spacer(Modifier.size(1.dp)) }
-            )
-        }
-    }
 }
 
 @Composable
 private fun ArtistChips(
-    look: TrackRowProps,
     artists: List<MetadataArtist.Basic>,
     onArtistClick: (MetadataArtist.Basic) -> Unit,
-    onArtistsOverflowClick: () -> Unit) {
+    onArtistsOverflowClick: () -> Unit,
+    modifier: Modifier = Modifier) {
     val visibleArtists = artists.take(2)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(look.artistSpacing),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth()) {
+        modifier = modifier.fillMaxWidth()) {
         visibleArtists.forEachIndexed { index, artist ->
             Row(
                 verticalAlignment = Alignment.CenterVertically) {
@@ -885,7 +850,8 @@ private fun ArtistChips(
 
                 TextWithShimmer(
                     text = artist.name,
-                    style = look.artistStyle,
+                    style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                    color = SpotifyTokens.Muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (isHovered || isPressed) TextDecoration.Underline else null,
@@ -898,7 +864,8 @@ private fun ArtistChips(
                 if (index < visibleArtists.size - 1)
                     Text(
                         ",",
-                        style = look.artistSeparatorStyle
+                        color = AppTheme.colors.onSurfaceVariant,
+                        style = AppTheme.typography.bodySmall
                     )
             }
         }
@@ -907,7 +874,8 @@ private fun ArtistChips(
         if (remaining > 0) {
             TextWithShimmer(
                 text = stringResource(Res.string.track_list_more_artists, remaining),
-                style = look.artistStyle,
+                style = AppTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                color = SpotifyTokens.Muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clickable(onClick = onArtistsOverflowClick))
@@ -920,6 +888,7 @@ private fun ShimmerTrackListRow(
     index: Int,
     showIndex: Boolean,
     showAlbum: Boolean,
+    showDuration: Boolean,
     useDropdownForOptions: Boolean) {
     val dummyTrack = remember(index) { dummyTrackForShimmer(index) }
     SkeletonTree(true) {
@@ -928,6 +897,7 @@ private fun ShimmerTrackListRow(
             track = dummyTrack,
             showIndex = showIndex,
             showAlbum = showAlbum,
+            showDuration = showDuration,
             useDropdownForOptions = useDropdownForOptions,
             isCurrentTrack = false,
             isCurrentTrackPlaying = false,
@@ -985,14 +955,13 @@ private fun dummyTrackForShimmer(index: Int): MetadataTrack {
 private fun TrackListFeedbackRow(
     message: String,
     isError: Boolean = false) {
-    val look = AppComponents.slot(ContentSlots.TrackListCard)[AppState.Default]
     TextWithShimmer(
         text = message,
-        color = if (isError) look.errorColor else Color.Unspecified,
-        style = look.feedbackStyle,
+        color = if (isError) AppTheme.colors.error else AppTheme.colors.onSurfaceVariant,
+        style = AppTheme.typography.bodyMedium,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(look.feedbackPadding))
+            .padding(horizontal = 8.dp, vertical = 12.dp))
 }
 
 private fun Long.toDurationString(): String {
@@ -1082,7 +1051,7 @@ fun previewTracks(): List<MetadataTrack> {
 @Composable
 @Preview
 private fun TrackListPreview() {
-    Box(modifier = Modifier.fillMaxSize().appBackground()) {
+    Box(modifier = Modifier.fillMaxSize().background(AppTheme.colors.background)) {
         TrackList(
             tracks = previewTracks(),
             hasMore = true,

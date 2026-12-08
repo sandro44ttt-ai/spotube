@@ -18,11 +18,7 @@
 package org.spotube.spotube.core.ui.component
 
 
-import androidx.compose.ui.graphics.Color
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ContentSlots
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumModalBottomSheet
@@ -35,19 +31,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
 import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -128,8 +123,8 @@ fun TrackOptions(
             MillenniumIconButton(
                 onClick = onClick,
                 style = MillenniumIconButtonStyle.Quiet) {
-                AppIcon(
-                    imageVector = Iconsax.Iconsax3DotsMore,
+                MillenniumIcon(
+                    imageVector = Iconsax.SpotifyMoreVertical,
                     contentDescription = stringResource(Res.string.track_options_title),
                     modifier = Modifier.shimmerApply()
                 )
@@ -149,46 +144,34 @@ fun TrackOptionsBottomSheet(
     onAlbumClick: () -> Unit,
     isInJam: Boolean = false,
     isJamGuest: Boolean = false) {
-    val sheetState = rememberModalBottomSheetState(
-        initialDetent = SheetDetent.Hidden,
-        detents = listOf(SheetDetent.Hidden, SheetDetent.FullyExpanded)
-    )
-    var hasExpanded by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        sheetState.targetDetent = SheetDetent.FullyExpanded
-    }
+    val sheetState = rememberModalBottomSheetState(initialDetent = SheetDetent.FullyExpanded)
     LaunchedEffect(sheetState.currentDetent) {
-        if (sheetState.currentDetent != SheetDetent.Hidden) {
-            hasExpanded = true
-        } else if (hasExpanded) {
+        if (sheetState.currentDetent == SheetDetent.Hidden) {
             onDismiss()
         }
     }
-    val dismissAnimated = { sheetState.targetDetent = SheetDetent.Hidden }
-    val look = AppComponents.slot(ContentSlots.TrackOptions)[AppState.Default]
     MillenniumModalBottomSheet(
         state = sheetState,
-        modifier = Modifier.statusBarsPadding(),
-        contentPadding = look.sheetPadding,
-        contentSpacing = look.sheetSpacing) {
-        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+        contentPadding = PaddingValues(top = 10.dp, bottom = 8.dp),
+        contentSpacing = 4.dp) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             TrackOptionsSheetHeader(track = track)
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(look.listPadding),
-                verticalArrangement = Arrangement.spacedBy(look.itemSpacing)) {
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 buildTrackMenuItems(
                     track = track,
                     state = state,
                     onAction = { action ->
                         onAction(action)
-                        dismissAnimated()
+                        onDismiss()
                     },
                     onAlbumClick = {
                         onAlbumClick()
-                        dismissAnimated()
+                        onDismiss()
                     },
                     isInJam = isInJam,
                     isJamGuest = isJamGuest).forEach { item ->
@@ -198,27 +181,27 @@ fun TrackOptionsBottomSheet(
                             .clickable(
                                 enabled = item.enabled,
                                 onClick = item.onClick)
-                            .padding(look.itemPadding),
+                            .padding(horizontal = 12.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(look.itemGap)) {
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         item.icon?.let { icon ->
-                            AppIcon(
+                            MillenniumIcon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                modifier = Modifier.size(look.iconSize),
+                                modifier = Modifier.size(24.dp),
                                 tint = if (item.enabled) {
-                                    look.labelStyle.color
+                                    Color.White
                                 } else {
-                                    look.labelStyle.color.copy(alpha = look.disabledAlpha)
+                                    Color.White.copy(alpha = 0.38f)
                                 })
-                        } ?: Spacer(modifier = Modifier.size(look.iconSize))
+                        } ?: Spacer(modifier = Modifier.size(24.dp))
                         Text(
                             text = item.label,
-                            style = look.labelStyle,
+                            style = AppTheme.typography.bodyLarge.copy(fontSize = 16.sp),
                             color = if (item.enabled) {
-                                Color.Unspecified
+                                Color.White
                             } else {
-                                look.labelStyle.color.copy(alpha = look.disabledAlpha)
+                                Color.White.copy(alpha = 0.38f)
                             })
                     }
                 }
@@ -229,45 +212,41 @@ fun TrackOptionsBottomSheet(
 
 @Composable
 fun TrackOptionsSheetHeader(track: MetadataTrack) {
-    val look = AppComponents.slot(ContentSlots.TrackOptions)[AppState.Default]
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(look.headerPadding),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(look.headerSpacing)) {
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AsyncImage(
             model = (track.album?.thumbnails ?: track.thumbnails)?.firstOrNull()?.url,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(look.headerArtworkSize)
-                .clip(look.headerArtworkShape))
+                .size(48.dp)
+                .clip(RoundedCornerShape(4.dp)))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.title,
-                style = look.headerTitleStyle,
+                style = AppTheme.typography.titleSmall.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold),
+                color = Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis)
             Text(
                 text = track.artists.joinToString(", ") { it.name },
-                style = look.headerArtistStyle,
+                style = AppTheme.typography.bodySmall.copy(fontSize = 14.sp),
+                color = SpotifyTokens.Muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis)
-            track.album?.let { album ->
-                Text(
-                    text = album.title,
-                    style = look.headerAlbumStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-            }
         }
     }
 }
 
 @Composable
-internal fun buildTrackMenuItems(
+private fun buildTrackMenuItems(
     track: MetadataTrack,
     state: TrackOptionsState,
     onAction: (TrackOptionsAction) -> Unit,
@@ -294,13 +273,13 @@ internal fun buildTrackMenuItems(
         if (!state.isInQueue && !state.isCurrentlyPlaying) {
             add(
                 AdaptiveMenuItem(
-                    icon = Iconsax.IconsaxNext,
+                    icon = Iconsax.SpotifySkipNextGlyph,
                     label = stringResource(Res.string.track_options_play_next),
                     onClick = { onAction(TrackOptionsAction.PlayNext) }))
         } else if (state.isInQueue && !state.isCurrentlyPlaying) {
             add(
                 AdaptiveMenuItem(
-                    icon = Iconsax.IconsaxNext,
+                    icon = Iconsax.SpotifySkipNextGlyph,
                     label = stringResource(Res.string.track_options_move_to_next),
                     onClick = { onAction(TrackOptionsAction.PlayNext) }))
         }
@@ -308,7 +287,7 @@ internal fun buildTrackMenuItems(
         if (!state.isInQueue) {
             add(
                 AdaptiveMenuItem(
-                    icon = Iconsax.IconsaxAddSquare,
+                    icon = Iconsax.SpotifyQueueGlyph,
                     label = stringResource(Res.string.player_add_to_queue_content_description),
                     onClick = { onAction(TrackOptionsAction.AddToQueue) }))
         } else {
@@ -322,19 +301,19 @@ internal fun buildTrackMenuItems(
 
     add(
         AdaptiveMenuItem(
-            icon = if (state.isFavorite) Iconsax.IconsaxHeart2 else Iconsax.IconsaxHeart,
+            icon = if (state.isFavorite) Iconsax.SpotifyHeartFilled else Iconsax.SpotifyHeartOutline,
             label = if (state.isFavorite) stringResource(Res.string.track_options_remove_from_favorites) else stringResource(Res.string.track_options_save_as_favorite),
             onClick = { onAction(TrackOptionsAction.ToggleFavorite) }))
 
     add(
         AdaptiveMenuItem(
-            icon = Iconsax.IconsaxMusicPlaylist,
+            icon = Iconsax.SpotifyPlusGlyph,
             label = stringResource(Res.string.track_options_add_to_playlist),
             onClick = { onAction(TrackOptionsAction.AddToPlaylist) }))
 
     add(
         AdaptiveMenuItem(
-            icon = Iconsax.IconsaxDirectboxReceive,
+            icon = Iconsax.SpotifyDownload,
             label = stringResource(Res.string.track_options_download),
             onClick = { onAction(TrackOptionsAction.Download) }))
 
@@ -347,7 +326,7 @@ internal fun buildTrackMenuItems(
     if (!track.externalUri.isNullOrBlank()) {
         add(
             AdaptiveMenuItem(
-                icon = Iconsax.IconsaxShare,
+                icon = Iconsax.SpotifyShareGlyph,
                 label = stringResource(Res.string.track_options_share),
                 onClick = { onAction(TrackOptionsAction.Share) }))
     }

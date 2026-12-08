@@ -18,7 +18,7 @@
 package org.spotube.spotube.core.ui.component.cards
 
 
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import com.composeunstyled.LocalTextStyle
@@ -32,33 +32,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.engine.AppState
+import org.spotube.spotube.core.ui.theming.AppTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import compose.icons.FeatherIcons
-import compose.icons.feathericons.ExternalLink
-import org.spotube.spotube.core.ui.component.AdaptiveDropdownBottomSheet
 import org.spotube.spotube.core.ui.component.AdaptiveMenuItem
 import org.spotube.spotube.core.ui.component.LocalAnimatedVisibilityScope
 import org.spotube.spotube.core.ui.component.LocalSharedTransitionScope
@@ -70,8 +58,13 @@ import org.spotube.spotube.resources.iconsax.IconsaxAddSquare
 import org.spotube.spotube.resources.iconsax.IconsaxPause
 import org.spotube.spotube.resources.iconsax.IconsaxPlay
 import org.jetbrains.compose.resources.stringResource
-import spotube.composeapp.generated.resources.*
-import kotlin.math.roundToInt
+import org.spotube.spotube.core.ui.component.spotify.SpotifyPlayButtonSmall
+import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.player_add_to_queue_content_description
+import spotube.composeapp.generated.resources.player_pause_content_description
+import spotube.composeapp.generated.resources.player_play_content_description
+import spotube.composeapp.generated.resources.media_preview_title
+import spotube.composeapp.generated.resources.media_preview_subtitle
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -79,6 +72,8 @@ fun PlayableCard(
     title: String,
     subtitle: String? = null,
     imageURL: String? = null,
+    imageModel: Any? = imageURL,
+    extraMenuItems: List<AdaptiveMenuItem> = emptyList(),
     isPlaying: Boolean = false,
     onClick: (() -> Unit)? = null,
     onPlay: (() -> Unit)? = null,
@@ -88,208 +83,67 @@ fun PlayableCard(
     listMode: Boolean = false,
     playLoading: Boolean = false,
     addToQueueLoading: Boolean = false,
-    /** Raw artwork (e.g. embedded cover bytes) that wins over [imageURL] when not null. */
-    imageModel: Any? = null,
-    extraMenuItems: List<AdaptiveMenuItem> = emptyList()
+    showActions: Boolean = true
 ) {
-    val artworkModel = imageModel ?: imageURL
-    var menuOpen by remember { mutableStateOf(false) }
-    var menuOffset by remember { mutableStateOf<Offset?>(null) }
-
-    val hasContextMenu = onPlay != null || (onAddToQueue != null && !isPlaying) ||
-        (onClick != null && onClick != onPlay) || extraMenuItems.isNotEmpty()
-    val menuItems = if (menuOpen && hasContextMenu) {
-        buildList {
-            onPlay?.let { play ->
-                add(
-                    AdaptiveMenuItem(
-                        icon = if (isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                        label = stringResource(
-                            if (isPlaying) Res.string.player_pause_content_description
-                            else Res.string.player_play_content_description
-                        ),
-                        onClick = play
-                    )
-                )
-            }
-            onAddToQueue?.takeIf { !isPlaying }?.let { addToQueue ->
-                add(
-                    AdaptiveMenuItem(
-                        icon = Iconsax.IconsaxAddSquare,
-                        label = stringResource(Res.string.player_add_to_queue_content_description),
-                        onClick = addToQueue
-                    )
-                )
-            }
-            if (onClick != null && onClick != onPlay) {
-                add(
-                    AdaptiveMenuItem(
-                        icon = FeatherIcons.ExternalLink,
-                        label = stringResource(Res.string.common_open),
-                        onClick = onClick
-                    )
-                )
-            }
-            if (extraMenuItems.isNotEmpty()) {
-                extraMenuItems.forEachIndexed { idx, item ->
-                    add(if (idx == 0 && isNotEmpty()) item.copy(dividerBefore = true) else item)
-                }
-            }
-        }
-    } else {
-        emptyList()
-    }
-    val onLongClickAction: (() -> Unit)? = if (hasContextMenu) ({
-        menuOffset = null
-        menuOpen = true
-    }) else null
-    val onRightClickAction: ((Offset) -> Unit)? = if (hasContextMenu) ({ point ->
-        menuOffset = point
-        menuOpen = true
-    }) else null
-
     if (listMode) {
-        Box(modifier = modifier) {
-            PlayableListTile(
-                title,
-                subtitle,
-                imageURL,
-                isPlaying,
-                onClick,
-                onPlay,
-                onAddToQueue,
-                Modifier,
-                sharedElementKey,
-                playLoading = playLoading,
-                addToQueueLoading = addToQueueLoading,
-                imageModel = artworkModel,
-                onLongClick = onLongClickAction,
-                onRightClick = onRightClickAction
-            )
-            if (hasContextMenu) {
-                AdaptiveDropdownBottomSheet(
-                    expanded = menuOpen,
-                    onExpandedChange = {
-                        menuOpen = it
-                        if (!it) menuOffset = null
-                    },
-                    items = menuItems,
-                    passThroughOutsideClicks = true,
-                    modifier = menuOffset?.let { point ->
-                        Modifier.offset { IntOffset(point.x.roundToInt(), point.y.roundToInt()) }
-                    } ?: Modifier,
-                    trigger = { Spacer(Modifier.size(1.dp)) }
-                )
-            }
-        }
+        PlayableListTile(
+            title,
+            subtitle,
+            imageURL,
+            isPlaying,
+            onClick,
+            onPlay,
+            onAddToQueue,
+            modifier,
+            sharedElementKey,
+            playLoading = playLoading,
+            addToQueueLoading = addToQueueLoading,
+            showActions = showActions,
+            imageModel = imageModel
+        )
         return
     }
     val touchInput = LocalInputModeManager.current.inputMode == InputMode.Touch
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
 
-    val artworkTheme = AppComponents.slot(AppSlots.MediaCardArtwork)[AppState.Default]
-    val infoTheme = AppComponents.slot(AppSlots.MediaCardInfo)[AppState.Default]
-
-    Box(modifier = modifier) {
     MediaCardSurface(
-        modifier = Modifier,
+        modifier = modifier.width(160.dp),
         onClick = onClick ?: onPlay,
-        interactive = onClick != null || onPlay != null || onAddToQueue != null,
-        onLongClick = onLongClickAction,
-        onRightClick = onRightClickAction
+        interactive = onClick != null || onPlay != null || onAddToQueue != null
     ) { highlighted ->
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.fillMaxWidth().shimmerApply()) {
                 MediaArtwork(
-                    model = artworkModel,
+                    model = imageModel ?: imageURL,
                     title = title,
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(artworkTheme.shape)
+                        .clip(RoundedCornerShape(8.dp))
                         .sharedElementOrNone(
                             key = sharedElementKey,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope
                         ),
-                    shape = artworkTheme.shape
+                    shape = RoundedCornerShape(8.dp)
                 )
-
-                if (onPlay != null || onAddToQueue != null)
-                    Box(
-                        modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(artworkTheme.actionPadding),
-                        contentAlignment = Alignment.BottomEnd
-                    ) {
-                        this@Column.AnimatedVisibility(
-                            visible = highlighted || touchInput || (isPlaying && onPlay != null) ||
-                                playLoading || addToQueueLoading,
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(4.dp)
-                            ) {
-                                // While this collection is playing the play/pause toggle stays
-                                // visible and the add-to-queue action is hidden entirely.
-                                onAddToQueue?.takeIf { !isPlaying }?.let {
-                                    MillenniumIconButton(
-                                        onClick = onAddToQueue,
-                                        loading = addToQueueLoading,
-                                        modifier = Modifier.size(artworkTheme.actionSize),
-                                        style = MillenniumIconButtonStyle.Secondary
-                                    ) {
-                                        AppIcon(
-                                            imageVector = Iconsax.IconsaxAddSquare,
-                                            contentDescription = stringResource(
-                                                Res.string.player_add_to_queue_content_description
-                                            ),
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(artworkTheme.actionSpacing))
-                                }
-                                onPlay?.let {
-                                    MillenniumIconButton(
-                                        onClick = onPlay,
-                                        loading = playLoading,
-                                        modifier = Modifier.size(artworkTheme.actionSize),
-                                        style = MillenniumIconButtonStyle.Primary
-
-                                    ) {
-                                        AppIcon(
-                                            imageVector = if (isPlaying) {
-                                                Iconsax.IconsaxPause
-                                            } else Iconsax.IconsaxPlay,
-                                            contentDescription = stringResource(
-                                                if (isPlaying) {
-                                                    Res.string.player_pause_content_description
-                                                } else {
-                                                    Res.string.player_play_content_description
-                                                }
-                                            ),
-                                            tint = LocalTextStyle.current.color
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
             }
             Column(
-                modifier = Modifier.fillMaxWidth().padding(infoTheme.padding)
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) {
                 TextWithShimmer(
                     text = title,
-                    style = infoTheme.titleStyle,
+                    style = AppTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(infoTheme.spacing))
+                Spacer(modifier = Modifier.height(2.dp))
                 subtitle?.let {
                     TextWithShimmer(
                         text = subtitle,
-                        style = infoTheme.subtitleStyle,
+                        style = AppTheme.typography.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -297,22 +151,6 @@ fun PlayableCard(
             }
         }
 
-    }
-    if (hasContextMenu) {
-        AdaptiveDropdownBottomSheet(
-            expanded = menuOpen,
-            onExpandedChange = {
-                menuOpen = it
-                if (!it) menuOffset = null
-            },
-            items = menuItems,
-            passThroughOutsideClicks = true,
-            modifier = menuOffset?.let { point ->
-                Modifier.offset { IntOffset(point.x.roundToInt(), point.y.roundToInt()) }
-            } ?: Modifier,
-            trigger = { Spacer(Modifier.size(1.dp)) }
-        )
-    }
     }
 }
 

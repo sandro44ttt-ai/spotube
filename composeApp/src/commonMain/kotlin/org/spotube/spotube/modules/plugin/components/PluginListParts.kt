@@ -17,8 +17,6 @@
 
 package org.spotube.spotube.modules.plugin.components
 
-import org.spotube.spotube.core.ui.theming.appBevelBrush
-import org.spotube.spotube.core.ui.theming.appPanelBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +26,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,14 +40,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.spotube.spotube.core.ui.component.spotify.SpotifyTokens
 import com.composeunstyled.Text
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumSeparator
 import org.spotube.millennium.composables.MillenniumTooltip
 import org.spotube.millennium.theme.MillenniumTheme
 import org.spotube.millennium.theme.gelBrush
+import org.spotube.millennium.theme.millenniumBevelBrush
+import org.spotube.millennium.theme.millenniumPanelBrush
 import org.spotube.millennium.theme.millenniumSurface
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.plugin.PluginAbility
@@ -69,15 +72,18 @@ internal fun PluginSectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 4.dp, top = 20.dp, bottom = 2.dp),
+            .padding(start = 4.dp, end = 4.dp, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            title,
+            title.uppercase(),
             modifier = Modifier.weight(1f),
-            style = AppTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.colors.onSurface,
+            style = AppTheme.typography.labelMedium.copy(
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp
+            ),
+            color = SpotifyTokens.Muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis)
         action?.invoke()
@@ -87,23 +93,14 @@ internal fun PluginSectionHeader(
 /** Small square of accent gel holding an icon, like a 2007 toolbar glyph. */
 @Composable
 internal fun GelIconTile(icon: ImageVector, size: Dp = 34.dp) {
-    val colors = MillenniumTheme.colors
     Box(
-        modifier = Modifier
-            .size(size)
-            .millenniumSurface(
-                background = gelBrush(colors.accentTop, colors.accentBottom),
-                shape = RoundedCornerShape(size / 3.4f),
-                borderColor = colors.accentBottom.copy(alpha = 0.7f),
-                borderWidth = 1.dp,
-                shadowElevation = 2.dp,
-                innerGlowColor = Color.White.copy(alpha = 0.55f)),
+        modifier = Modifier.size(size),
         contentAlignment = Alignment.Center) {
-        AppIcon(
+        MillenniumIcon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(size * 0.52f),
-            tint = colors.onAccent)
+            modifier = Modifier.size(size * 0.66f),
+            tint = SpotifyTokens.Muted)
     }
 }
 
@@ -113,69 +110,58 @@ internal fun PluginListPanel(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .millenniumSurface(
-                background = appPanelBrush(),
-                shape = AppTheme.shapes.medium,
-                borderColor = MillenniumTheme.colors.border,
-                borderWidth = 1.dp,
-                shadowElevation = 6.dp,
-                innerGlowColor = MillenniumTheme.colors.highlight.copy(alpha = 0.55f)),
+        modifier = modifier.fillMaxWidth(),
         content = content)
 }
 
 @Composable
 internal fun PluginRowSeparator() {
-    MillenniumSeparator(modifier = Modifier.padding(horizontal = 14.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(SpotifyTokens.Divider)
+    )
 }
 
-/** A bevelled well that frames a plugin logo, so round and square logos sit alike. */
+/** Square logo frame: a quiet surface, no bevel or glow. */
 @Composable
 internal fun PluginIconWell(
     size: Dp = 48.dp,
     content: @Composable () -> Unit) {
-    val colors = MillenniumTheme.colors
-    val shape = RoundedCornerShape(size / 4f)
+    val shape = RoundedCornerShape(4.dp)
     Box(
         modifier = Modifier
             .size(size)
-            .millenniumSurface(
-                background = appBevelBrush(),
-                shape = shape,
-                borderColor = colors.border,
-                borderWidth = 1.dp,
-                shadowElevation = 2.dp)
-            .padding(1.dp)
-            .clip(shape),
+            .clip(shape)
+            .background(SpotifyTokens.Highlight),
         contentAlignment = Alignment.Center) {
         content()
     }
 }
 
-/** Glossy accent badge, used for the "Active" and "Official" states. */
+/** Compact status label in Spotify green. */
 @Composable
 internal fun GelBadge(text: String, icon: ImageVector? = null) {
-    val colors = MillenniumTheme.colors
     Row(
-        modifier = Modifier
-            .millenniumSurface(
-                background = gelBrush(colors.accentTop, colors.accentBottom),
-                shape = RoundedCornerShape(50),
-                borderColor = colors.accentBottom.copy(alpha = 0.7f),
-                borderWidth = 1.dp,
-                innerGlowColor = Color.White.copy(alpha = 0.5f))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         if (icon != null) {
-            AppIcon(icon, contentDescription = null, modifier = Modifier.size(11.dp), tint = colors.onAccent)
+            MillenniumIcon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(11.dp),
+                tint = SpotifyTokens.Green
+            )
         }
         Text(
             text,
-            style = AppTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.onAccent,
+            style = AppTheme.typography.labelSmall.copy(
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold
+            ),
+            color = SpotifyTokens.Green,
             maxLines = 1)
     }
 }
@@ -192,7 +178,7 @@ internal fun OutlineTag(text: String, icon: ImageVector? = null) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         if (icon != null) {
-            AppIcon(icon, contentDescription = null, modifier = Modifier.size(11.dp), tint = AppTheme.colors.onSurfaceVariant)
+            MillenniumIcon(icon, contentDescription = null, modifier = Modifier.size(11.dp), tint = AppTheme.colors.onSurfaceVariant)
         }
         Text(
             text,
@@ -215,7 +201,7 @@ internal fun AbilityTag(ability: PluginAbility) {
             .padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        AppIcon(ability.abilityIcon(), contentDescription = null, modifier = Modifier.size(11.dp), tint = accent)
+        MillenniumIcon(ability.abilityIcon(), contentDescription = null, modifier = Modifier.size(11.dp), tint = accent)
         Text(
             ability.displayLabel(),
             style = AppTheme.typography.labelSmall,
@@ -232,7 +218,7 @@ internal fun MetaLabel(text: String, icon: ImageVector? = null, iconDescription:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (icon != null) {
-            AppIcon(
+            MillenniumIcon(
                 icon,
                 contentDescription = iconDescription,
                 modifier = Modifier.size(12.dp),
@@ -270,6 +256,6 @@ internal fun PluginLogoFallback(icon: ImageVector, tint: Color = AppTheme.colors
     Box(
         modifier = Modifier.fillMaxSize().background(tint.copy(alpha = 0.12f)),
         contentAlignment = Alignment.Center) {
-        AppIcon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        MillenniumIcon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
     }
 }

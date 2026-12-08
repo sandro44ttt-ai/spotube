@@ -70,6 +70,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -404,7 +407,6 @@ internal fun CompactPlayerOverlay(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val chromeUiState by viewModel.compactChromeUiState.collectAsState()
-
     val floatingPlayerHeightPx = with(density) { viewModel.floatingPlayerHeight.toPx() }
     val navBarInsetPx = WindowInsets.navigationBars.getBottom(density).toFloat()
     val bottomBarHeightPx = with(density) {
@@ -448,13 +450,7 @@ internal fun CompactPlayerOverlay(
     val expandedPlayerVisible by remember(sheetState) {
         derivedStateOf { viewModel.compactSheetUiState(progress).showExpandedPlayer }
     }
-    val floatingPlayerVisible by remember(sheetState, chromeUiState.hideFloatingPlayer) {
-        derivedStateOf {
-            !chromeUiState.hideFloatingPlayer &&
-                viewModel.compactSheetUiState(progress).floatingPlayerAlpha > 0.01f
-        }
-    }
-    val bottomBarVisible by remember(sheetState) {
+    val floatingPlayerVisible by remember(sheetState) {
         derivedStateOf { viewModel.compactSheetUiState(progress).floatingPlayerAlpha > 0.01f }
     }
     // Once shown, keep the expanded player composed: composing it (view models, lyrics, cover
@@ -462,18 +458,30 @@ internal fun CompactPlayerOverlay(
     var expandedPlayerComposed by remember { mutableStateOf(false) }
     if (expandedPlayerVisible) expandedPlayerComposed = true
 
+    val expandPlayer: () -> Unit = { scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) } }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = true,
+        onBackCompleted = {
+            if (sheetState.currentDetent != partialDetent) {
+                scope.launch { sheetState.animateTo(partialDetent) }
+            } else {
+                val stack = navigationState.backStacks[navigationState.topLevelRoute].orEmpty()
+                if (stack.size > 1) navigator.pop()
+            }
+        }
+    )
+
     Box(modifier = Modifier.fillMaxSize()) {
         content()
 
         UnstyledBottomSheet(
             state = sheetState,
-            modifier = Modifier
-                .fillMaxSize()
-                .zeroSizeUnless(!chromeUiState.hideFloatingPlayer || expandedPlayerVisible)
+            modifier = Modifier.fillMaxSize()
         ) {
             Sheet(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (expandedPlayerComposed) {
+                    if (expandedPlayerVisible) {
                         expandedPlayer(
                             Modifier
                                 .fillMaxSize()
@@ -487,18 +495,14 @@ internal fun CompactPlayerOverlay(
                     // Always composed: building it (view model, cover art, player state) only once
                     // progress drops below the fade-out point stalls the collapse mid-drag.
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        floatingPlayer(
-                            Modifier
-                                .zeroSizeUnless(floatingPlayerVisible)
-                                .graphicsLayer {
-                                    alpha = viewModel.floatingPlayerAlpha(progress)
-                                }
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    enabled = floatingPlayerVisible,
-                                    onClick = { scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) } }
-                                ))
+                        val playerModifier = Modifier
+                            .zeroSizeUnless(floatingPlayerVisible)
+                            .graphicsLayer {
+                                alpha = viewModel.floatingPlayerAlpha(progress)
+                            }
+                        CompositionLocalProvider(LocalPlayerExpand provides expandPlayer) {
+                            floatingPlayer(playerModifier)
+                        }
                     }
                 }
             }
@@ -508,7 +512,7 @@ internal fun CompactPlayerOverlay(
             Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .zeroSizeUnless(bottomBarVisible)
+                .zeroSizeUnless(floatingPlayerVisible)
                 .onSizeChanged { size ->
                     viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
                 }

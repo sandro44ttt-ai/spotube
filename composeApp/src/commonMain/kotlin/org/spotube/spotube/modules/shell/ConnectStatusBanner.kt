@@ -17,10 +17,6 @@
 
 package org.spotube.spotube.modules.shell
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ScreensSlots
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,7 +42,7 @@ import compose.icons.feathericons.ChevronRight
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.theme.MillenniumTheme
 import org.spotube.spotube.core.ui.theming.AppTheme
 import spotube.composeapp.generated.resources.Res
@@ -71,12 +67,11 @@ fun ConnectStatusBanner(
     val jam = state.jam
     if (remote == null && jam == null) return
 
-    val root = AppComponents.slot(ScreensSlots.ConnectBannerRoot)[AppState.Default]
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(root.padding),
-        verticalArrangement = Arrangement.spacedBy(root.spacing)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         if (remote != null) StatusRow(remoteStatusLabel(remote), onOpenRemote)
         if (jam != null) StatusRow(jamStatusLabel(jam), onOpenJam)
@@ -85,30 +80,30 @@ fun ConnectStatusBanner(
 
 @Composable
 private fun StatusRow(label: String, onClick: () -> Unit) {
-    val row = AppComponents.slot(ScreensSlots.ConnectBannerRow)[AppState.Default]
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(row.shape)
-            .background(row.background)
+            .clip(AppTheme.shapes.medium)
+            .background(AppTheme.colors.primary.copy(alpha = 0.12f))
             .clickable(onClick = onClick)
-            .padding(row.padding),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(row.spacing)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         LiveDot()
         Text(
             text = label,
-            style = row.textStyle,
+            style = AppTheme.typography.labelLarge,
+            color = AppTheme.colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        AppIcon(
+        MillenniumIcon(
             imageVector = FeatherIcons.ChevronRight,
             contentDescription = null,
-            tint = row.chevronTint,
-            modifier = Modifier.size(row.chevronSize)
+            tint = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
         )
     }
 }
@@ -127,11 +122,10 @@ internal fun jamStatusLabel(status: JamConnectStatus): String = pluralStringReso
 /** Small "something is live" marker, ringed so it reads on any background. */
 @Composable
 internal fun LiveDot(modifier: Modifier = Modifier) {
-    val dot = AppComponents.slot(ScreensSlots.LiveDot)[AppState.Default]
     Box(
         modifier = modifier
-            .size(dot.size)
-            .background(dot.color, CircleShape)
-            .border(dot.ringWidth, dot.ringColor, CircleShape)
+            .size(10.dp)
+            .background(MillenniumTheme.colors.success, CircleShape)
+            .border(2.dp, MillenniumTheme.colors.surface, CircleShape)
     )
 }

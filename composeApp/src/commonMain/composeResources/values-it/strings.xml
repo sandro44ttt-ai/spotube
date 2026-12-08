@@ -24,6 +24,10 @@
     <string name="search_placeholder">Cerca brani, artisti, album...</string>
     <string name="search_clear_history">Cancella tutta la cronologia</string>
     <string name="search_filter_placeholder">Cerca...</string>
+    <string name="search_browse_all">Sfoglia tutto</string>
+    <string name="search_browse_empty">Nessuna categoria disponibile</string>
+    <string name="search_recent_searches">Ricerche recenti</string>
+    <string name="explicit_label">Esplicito</string>
 
     <!-- Library toolbar -->
     <string name="library_screen_title">La tua libreria</string>
@@ -929,4 +933,19 @@
     <string name="media_browser_featured">In evidenza</string>
     <string name="media_browser_saved_tracks">Brani salvati</string>
     <string name="media_browser_top_tracks">Brani più popolari</string>
+    <string name="spotify_greeting_morning">Buongiorno</string>
+    <string name="spotify_greeting_afternoon">Buon pomeriggio</string>
+    <string name="spotify_greeting_evening">Buonasera</string>
+    <string name="spotify_filter_all">Tutti</string>
+    <string name="home_your_playlists">Le tue playlist</string>
+    <string name="home_your_albums">I tuoi album</string>
+    <string name="collection_details_spotify_verified">Spotify</string>
+    <string name="collection_details_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="collection_details_duration_minutes">%1$d min</string>
+    <string name="collection_details_stats_join">%1$s · %2$s</string>
+    <plurals name="collection_details_track_count">
+        <item quantity="one">%1$d brano</item>
+        <item quantity="other">%1$d brani</item>
+    </plurals>    <string name="home_filter_empty_title">Ancora niente qui</string>
+    <string name="home_filter_empty_subtitle">Nessun contenuto disponibile per questo filtro al momento.</string>
 </resources>

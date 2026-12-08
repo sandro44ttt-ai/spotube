@@ -221,6 +221,7 @@ fun App(
     // When it is completed the destination flips to Home and the navigation state is rebuilt.
     val startRoute = if (showOnboarding) Routes.Welcome else Routes.Home
 
+
     val navigationState = rememberNavigationState(
         startRoute = startRoute, topLevelRoutes = TOP_LEVEL_ROUTES
     )

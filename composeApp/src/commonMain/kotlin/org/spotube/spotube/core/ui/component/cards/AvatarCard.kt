@@ -17,9 +17,6 @@
 
 package org.spotube.spotube.core.ui.component.cards
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.engine.AppState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -47,21 +44,18 @@ fun AvatarCard(
     title: String,
     subtitle: String? = null,
     imageURL: String? = null,
+    imageModel: Any? = imageURL,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     isBlacklisted: Boolean = false,
-    listMode: Boolean = false,
-    /** Raw artwork (e.g. embedded cover bytes) that wins over [imageURL] when not null. */
-    imageModel: Any? = null
+    listMode: Boolean = false
 ) {
-    val artworkModel = imageModel ?: imageURL
     if (listMode) {
-        AvatarListTile(title, subtitle, imageURL, onClick, modifier, isBlacklisted, imageModel = artworkModel)
+        AvatarListTile(title, subtitle, imageURL, onClick, modifier, isBlacklisted, imageModel)
         return
     }
 
-    val infoLook = AppComponents.slot(AppSlots.MediaCardInfo)[AppState.Default]
-    MediaCardSurface(modifier, onClick, isBlacklisted = isBlacklisted) {
+    MediaCardSurface(modifier.width(160.dp), onClick, isBlacklisted = isBlacklisted) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -75,7 +69,7 @@ fun AvatarCard(
                 contentAlignment = Alignment.Center
             ) {
                 MediaArtwork(
-                    model = artworkModel,
+                    model = imageModel ?: imageURL,
                     title = title,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -87,20 +81,21 @@ fun AvatarCard(
                 )
             }
             Column(
-                modifier = Modifier.fillMaxWidth().padding(infoLook.padding)
+                modifier = Modifier.fillMaxWidth().padding(12.dp)
             ) {
                 TextWithShimmer(
                     text = title,
-                    style = infoLook.titleStyle,
+                    style = AppTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )
                 subtitle?.let {
-                    Spacer(Modifier.height(infoLook.spacing))
+                    Spacer(Modifier.height(4.dp))
                     TextWithShimmer(
                         text = subtitle,
-                        style = infoLook.subtitleStyle,
+                        style = AppTheme.typography.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth()

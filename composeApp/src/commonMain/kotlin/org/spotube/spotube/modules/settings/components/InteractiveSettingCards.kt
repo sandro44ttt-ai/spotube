@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.Box
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.millennium.adaptive.WindowBreakpoints
 import androidx.compose.ui.Alignment
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
 import org.spotube.millennium.composables.MillenniumDialog
@@ -55,6 +55,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.spotube.spotube.core.ui.component.AdaptiveDialogBottomSheet
 import org.spotube.spotube.core.ui.component.AdaptiveDropdownBottomSheet
 import org.spotube.spotube.core.ui.component.AdaptiveMenuItem
 import org.spotube.spotube.resources.iconsax.Iconsax
@@ -110,38 +111,49 @@ internal fun <T> SelectionSettingCard(
             title = title,
             subtitle = subtitle,
             icon = icon,
-            trailingContent = {
-                AdaptiveDropdownBottomSheet(
-                    items = options.map { option ->
-                        AdaptiveMenuItem(
-                            label = optionLabel(option),
-                            onClick = { onOptionSelected(option) },
-                            selected = option == selectedOption
-                        )
-                    },
-                    trigger = { onClick ->
-                        MillenniumButton(
-                            onClick = onClick,
-                            style = MillenniumButtonStyle.Secondary
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            trailingContent = if (isWideLayout) {
+                {
+                    AdaptiveDropdownBottomSheet(
+                        items = options.map { option ->
+                            AdaptiveMenuItem(
+                                label = optionLabel(option),
+                                onClick = { onOptionSelected(option) },
+                                selected = option == selectedOption
+                            )
+                        },
+                        trigger = { onClick ->
+                            MillenniumButton(
+                                onClick = onClick,
+                                style = MillenniumButtonStyle.Secondary
                             ) {
-                                Text(optionLabel(selectedOption))
-                                AppIcon(
-                                    imageVector = Iconsax.IconsaxArrowDown4,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(optionLabel(selectedOption))
+                                    MillenniumIcon(
+                                        imageVector = Iconsax.IconsaxArrowDown4,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
                             }
-                        }
-                    },
-                    filter = filter
-                )
+                        },
+                        filter = filter
+                    )
+                }
+            } else {
+                {
+                    MillenniumIcon(
+                        imageVector = Iconsax.IconsaxArrowDown4,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = AppTheme.colors.onSurfaceVariant
+                    )
+                }
             },
             onClick = {
-                if (isWideLayout) {
+                if (!isWideLayout) {
                     isDialogOpen = true
                 }
             }
@@ -149,10 +161,17 @@ internal fun <T> SelectionSettingCard(
 
         if (!isWideLayout && isDialogOpen) {
             val labels = options.map { optionLabel(it) }
-            MillenniumDialog(
-                visible = true,
-                onDismissRequest = { isDialogOpen = false },
-                title = dialogTitle
+            AdaptiveDialogBottomSheet(
+                onDismiss = { isDialogOpen = false },
+                title = {
+                    Text(
+                        text = dialogTitle,
+                        style = AppTheme.typography.headlineSmall.copy(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        ),
+                        color = AppTheme.colors.onSurface
+                    )
+                }
             ) {
                 MillenniumRadioGroup(
                     value = selectedOption,
@@ -163,12 +182,6 @@ internal fun <T> SelectionSettingCard(
                     options = options,
                     label = dialogTitle,
                     optionLabel = { option -> labels[options.indexOf(option)] })
-                MillenniumButton(
-                    onClick = { isDialogOpen = false },
-                    style = MillenniumButtonStyle.Quiet
-                ) {
-                    Text(stringResource(Res.string.common_close))
-                }
             }
         }
     }
@@ -244,42 +257,55 @@ internal fun TextInputSettingCard(
             val normalizedValue = normalize(draft)
             val errorMessage = validate(normalizedValue)
 
-            MillenniumDialog(visible = true, onDismissRequest = { isDialogOpen = false }) {
-                MillenniumDialogHeader {
-                    MillenniumDialogTitle(dialogTitle)
-                    MillenniumDialogClose()
-                }
-                MillenniumDialogBody {
-                    if (dialogDescription != null) {
-                        MillenniumDialogDescription(dialogDescription)
+            AdaptiveDialogBottomSheet(
+                onDismiss = { isDialogOpen = false },
+                title = {
+                    Text(
+                        text = dialogTitle,
+                        style = AppTheme.typography.headlineSmall.copy(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        ),
+                        color = AppTheme.colors.onSurface
+                    )
+                },
+                actions = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        MillenniumButton(
+                            onClick = { isDialogOpen = false },
+                            style = MillenniumButtonStyle.Secondary
+                        ) {
+                            Text(stringResource(Res.string.common_cancel))
+                        }
+                        MillenniumButton(
+                            onClick = {
+                                if (errorMessage == null) {
+                                    onValueSaved(normalizedValue)
+                                    isDialogOpen = false
+                                }
+                            },
+                            enabled = errorMessage == null
+                        ) {
+                            Text(stringResource(Res.string.common_save))
+                        }
                     }
-                    MillenniumTextField(
-                        state = dialogState,
-                        label = title,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = placeholder,
-                        error = errorMessage
+                }
+            ) {
+                if (dialogDescription != null) {
+                    Text(
+                        text = dialogDescription,
+                        style = AppTheme.typography.bodyMedium,
+                        color = AppTheme.colors.onSurfaceVariant
                     )
                 }
-                MillenniumDialogFooter {
-                    MillenniumButton(
-                        onClick = { isDialogOpen = false },
-                        style = MillenniumButtonStyle.Secondary
-                    ) {
-                        Text(stringResource(Res.string.common_cancel))
-                    }
-                    MillenniumButton(
-                        onClick = {
-                            if (errorMessage == null) {
-                                onValueSaved(normalizedValue)
-                                isDialogOpen = false
-                            }
-                        },
-                        enabled = errorMessage == null
-                    ) {
-                        Text(stringResource(Res.string.common_save))
-                    }
-                }
+                MillenniumTextField(
+                    state = dialogState,
+                    label = title,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = placeholder,
+                    error = errorMessage
+                )
             }
         }
     }

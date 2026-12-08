@@ -17,9 +17,6 @@
 
 package org.spotube.spotube.core.ui.component
 
-import org.spotube.spotube.core.ui.theming.engine.AppComponents
-import org.spotube.spotube.core.ui.theming.engine.AppState
-import org.spotube.spotube.core.ui.theming.engine.ContentSlots
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +41,7 @@ import compose.icons.feathericons.LogIn
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.millennium.composables.MillenniumButton
-import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumIcon
 import spotube.composeapp.generated.resources.*
 
 /** Friendly "sign in first" state for screens whose metadata plugin needs an account. */
@@ -54,29 +51,30 @@ fun LoginRequiredDisplay(
     onLogin: () -> Unit,
     modifier: Modifier = Modifier,
     isLoggingIn: Boolean = false) {
-    val look = AppComponents.slot(ContentSlots.LoginRequired)[AppState.Default]
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(look.padding),
+            .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(look.spacing)) {
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(
             modifier = Modifier
-                .size(look.badgeSize)
-                .clip(look.badgeShape)
-                .background(look.badgeBackground),
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(AppTheme.colors.primary.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center) {
-            AppIcon(
+            MillenniumIcon(
                 imageVector = FeatherIcons.Lock,
                 contentDescription = null,
-                modifier = Modifier.size(look.iconSize),
-                tint = look.iconTint)
+                modifier = Modifier.size(40.dp),
+                tint = AppTheme.colors.primary)
         }
 
         Text(
             text = stringResource(Res.string.login_required_title),
-            style = look.titleStyle,
+            style = AppTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = AppTheme.colors.onSurface,
             textAlign = TextAlign.Center)
 
         Text(
@@ -85,18 +83,19 @@ fun LoginRequiredDisplay(
             } else {
                 stringResource(Res.string.login_required_description_plugin, pluginName)
             },
-            style = look.descriptionStyle,
+            style = AppTheme.typography.bodyMedium,
+            color = AppTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center)
 
         MillenniumButton(
             onClick = onLogin,
             loading = isLoggingIn,
-            modifier = Modifier.height(look.buttonHeight)) {
+            modifier = Modifier.height(44.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(
+                MillenniumIcon(
                     imageVector = FeatherIcons.LogIn,
                     contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp).size(look.buttonIconSize))
+                    modifier = Modifier.padding(end = 8.dp).size(18.dp))
                 Text(stringResource(Res.string.login_required_action))
             }
         }
