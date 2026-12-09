@@ -22,10 +22,17 @@ import kotlinx.serialization.Serializable
 import net.swiftzer.semver.SemVer
 
 @Serializable
+internal data class GitHubAsset(
+    val name: String,
+    @SerialName("browser_download_url") val downloadUrl: String)
+
+@Serializable
 internal data class GitHubRelease(
     @SerialName("tag_name") val tagName: String,
     val body: String? = null,
-    val draft: Boolean = false)
+    val draft: Boolean = false,
+    @SerialName("html_url") val htmlUrl: String? = null,
+    val assets: List<GitHubAsset> = emptyList())
 
 /**
  * Picks the release to offer from GitHub's release list using full SemVer 2.0.0 precedence

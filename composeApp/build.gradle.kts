@@ -47,12 +47,12 @@ plugins {
 }
 
 val bundleId = "org.spotube.spotube.modern"
-val version = "6.2.0"
+val version = providers.gradleProperty("spotubeVersion").getOrElse("6.2.0")
 // Set to N to release <version>-beta.N (same app id, icons and name as stable); null for a plain stable release.
 // Installer metadata (packageVersion) must stay numeric, so it keeps using plain `version`.
 val betaNumber: Int? = null
 // Betas share the stable app id, so bump this for every beta: Android only updates to a higher versionCode.
-val buildNumber = 49
+val buildNumber = providers.gradleProperty("buildNumber").orNull?.toIntOrNull() ?: 49
 // Desktop icon channel; Android picks its icons via the stable/nightly product flavor. Use -Pnightly=true.
 val isNightly = providers.gradleProperty("nightly").map { it.toBoolean() }.getOrElse(false)
 val desktopIconDir = if (isNightly) "icons/nightly" else "icons/stable"
@@ -83,7 +83,7 @@ val isProductionBuild = providers.gradleProperty("production").map { it.toBoolea
 )
 val targetName = "Spotube"
 val homePageUrl = "https://spotube.org"
-val repositoryUrl = "https://github.com/team-spotube/spotube"
+val repositoryUrl = "https://github.com/sandro44ttt-ai/spotube"
 val appVersionName = if (betaNumber != null) "$version-beta.$betaNumber" else version
 val appBuildNumber = if (isNightly) nightlyBuildNumber else buildNumber
 val appRepositoryUrl = repositoryUrl
@@ -129,7 +129,9 @@ listOf("linux", "aur", "flatpak", "winget", "chocolatey", "homebrew").forEach { 
 }
 val githubRepositoryPath = repositoryUrl.removePrefix("https://github.com/")
 // Full list (not releases/latest) so pre-release installs can be offered newer pre-releases.
-val releasesApiUrl = "https://api.github.com/repos/$githubRepositoryPath/releases?per_page=50"
+// -PupdateReleasesUrl=<url> points a local test build at a fake release list.
+val releasesApiUrl = providers.gradleProperty("updateReleasesUrl")
+    .getOrElse("https://api.github.com/repos/$githubRepositoryPath/releases?per_page=50")
 val generatedAppInfoDir = layout.buildDirectory.dir("generated/appBuildInfo/commonMain/kotlin")
 val generateAppBuildInfo by tasks.registering(Copy::class) {
     description = "Generate AppBuildInfo.kt"

@@ -370,6 +370,10 @@
     <string name="update_action_ignore">Ignora</string>
     <string name="update_action_update">Aggiorna</string>
     <string name="app_update_dialog_title">Spotube %1$s è disponibile</string>
+    <string name="app_update_downloading">Download aggiornamento… %1$d%</string>
+    <string name="app_update_installing">Apertura installazione…</string>
+    <string name="app_update_failed">Download non riuscito. Controlla la connessione e riprova.</string>
+    <string name="app_update_permission">Consenti a Spotube di installare app, poi riprova.</string>
     <string name="app_update_dialog_no_notes">Scopri le novità di questa versione nella pagina dei download di Spotube.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s è disponibile</string>
     <string name="plugin_update_dialog_current_version">Attualmente installata: %1$s</string>

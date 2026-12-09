@@ -17,8 +17,13 @@
 
 package org.spotube.spotube.modules.update
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import com.mikepenz.markdown.m3.Markdown
 import org.jetbrains.compose.resources.stringResource
@@ -28,31 +33,65 @@ import org.spotube.millennium.composables.MillenniumButtonStyle
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.app_update_dialog_no_notes
 import spotube.composeapp.generated.resources.app_update_dialog_title
+import spotube.composeapp.generated.resources.app_update_downloading
+import spotube.composeapp.generated.resources.app_update_failed
+import spotube.composeapp.generated.resources.app_update_installing
+import spotube.composeapp.generated.resources.app_update_permission
+import spotube.composeapp.generated.resources.common_retry
 import spotube.composeapp.generated.resources.update_action_ignore
 import spotube.composeapp.generated.resources.update_action_update
 
 /**
- * Prompts the user that a newer Spotube release is available on GitHub. [onUpdate]
- * should take the user to the downloads page; [onIgnore] persistently silences this
- * specific release tag so the check moves on to the next newer one.
+ * Prompts the user that a newer custom Spotube release is available and downloads it in-app.
+ * [onUpdate] downloads the release APK and opens the platform installer; [onIgnore] persistently
+ * silences this specific release tag so the check moves on to the next newer one.
  */
 @Composable
 fun AppUpdateDialog(
     update: AvailableAppUpdate,
+    downloadState: AppUpdateDownloadState,
     onDismiss: () -> Unit,
     onIgnore: () -> Unit,
     onUpdate: () -> Unit) {
+    val downloading = downloadState as? AppUpdateDownloadState.Downloading
+    val installing = downloadState is AppUpdateDownloadState.Installing
+    val failed = downloadState as? AppUpdateDownloadState.Failed
+
     MillenniumAlertDialog(
         visible = true,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.app_update_dialog_title, update.tag)) },
         content = {
-            if (update.releaseNotesMarkdown.isNotBlank()) {
-                SelectionContainer {
-                    Markdown(content = update.releaseNotesMarkdown)
+            Column {
+                if (update.releaseNotesMarkdown.isNotBlank()) {
+                    SelectionContainer {
+                        Markdown(content = update.releaseNotesMarkdown)
+                    }
+                } else {
+                    Text(stringResource(Res.string.app_update_dialog_no_notes))
                 }
-            } else {
-                Text(stringResource(Res.string.app_update_dialog_no_notes))
+                when {
+                    downloading != null -> {
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            stringResource(
+                                Res.string.app_update_downloading,
+                                (downloading.progress * 100).toInt()))
+                    }
+
+                    installing -> {
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(Res.string.app_update_installing))
+                    }
+
+                    failed != null -> {
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            stringResource(
+                                if (failed.permissionRequired) Res.string.app_update_permission
+                                else Res.string.app_update_failed))
+                    }
+                }
             }
         }) {
         MillenniumButton(
@@ -61,7 +100,10 @@ fun AppUpdateDialog(
             Text(stringResource(Res.string.update_action_ignore))
         }
         MillenniumButton(onClick = onUpdate) {
-            Text(stringResource(Res.string.update_action_update))
+            Text(
+                stringResource(
+                    if (failed != null) Res.string.common_retry
+                    else Res.string.update_action_update))
         }
     }
 }
