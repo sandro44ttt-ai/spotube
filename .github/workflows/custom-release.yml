@@ -33,6 +33,12 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
+      - name: Verify custom build
+        run: |
+          grep -q 'val bundleId = "org.spotube.spotube.modern"' composeApp/build.gradle.kts
+          grep -q 'sandro44ttt-ai/spotube' composeApp/build.gradle.kts
+          test -f composeApp/src/commonMain/kotlin/org/spotube/spotube/modules/update/AppUpdateInstaller.kt
+
       - name: Restore debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
