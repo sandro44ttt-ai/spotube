@@ -59,6 +59,8 @@ class DeviceAudioPlayerQueue(
     private val collectionHistoryState = MutableStateFlow<List<QueueCollectionEntry>>(emptyList())
 
     private var isRestoringPersistedState = true
+    /** Don't overwrite the restored `wasPlaying` until the user actually starts playback. */
+    private var suppressPlayerStatePersist = true
 
     // Eagerly: callers read `.value` (the stream proxy looks up the track it's asked to play,
     // Jam follows the room). With WhileSubscribed, `.value` went stale whenever nothing on
@@ -103,6 +105,24 @@ class DeviceAudioPlayerQueue(
             audioPlayer.currentMediaItemFlow.collect {
                 logger.d { "Current media item changed, persisting queue state" }
                 persistQueueStateIfReady()
+            }
+        }
+
+        scope.launch {
+            audioPlayer.playerStateFlow.collect { state ->
+                when (state) {
+                    PlayerState.PLAYING -> {
+                        // The user started playback, so a later restore may resume this queue.
+                        suppressPlayerStatePersist = false
+                        persistQueueStateIfReady()
+                    }
+
+                    PlayerState.PAUSED -> if (!suppressPlayerStatePersist) {
+                        persistQueueStateIfReady()
+                    }
+
+                    else -> Unit
+                }
             }
         }
 
@@ -394,6 +414,12 @@ class DeviceAudioPlayerQueue(
             return
         }
 
+        if (!state.wasPlaying) {
+            logger.i { "Not restoring queue: the last session was not playing" }
+            repository.clearState()
+            return
+        }
+
         logger.i { "Restoring persisted state with ${state.entries.size} entries, currentIndex=${state.currentIndex}" }
         currentCollectionEntryState.value = state.currentCollectionEntry
         collectionHistoryState.value = state.collectionHistory.ifEmpty {
@@ -490,7 +516,8 @@ class DeviceAudioPlayerQueue(
                 entries = queueEntries,
                 currentIndex = normalizedCurrentIndex,
                 currentCollectionEntry = currentCollectionEntryState.value,
-                collectionHistory = collectionHistoryState.value)
+                collectionHistory = collectionHistoryState.value,
+                wasPlaying = audioPlayer.playerStateFlow.value == PlayerState.PLAYING)
         )
     }
 

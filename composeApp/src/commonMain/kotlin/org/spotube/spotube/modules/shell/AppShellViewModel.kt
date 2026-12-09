@@ -44,7 +44,9 @@ data class LyricsOverlayState(
 
 data class CompactChromeUiState(
     val measuredBottomBarHeight: Dp? = null,
-    val hideFloatingPlayer: Boolean = false
+    val hideFloatingPlayer: Boolean = false,
+    /** No current track: the player sheet is not shown and the bottom bar takes its place. */
+    val noActivePlayer: Boolean = false
 )
 
 class AppShellViewModel : ViewModel() {
@@ -68,6 +70,10 @@ class AppShellViewModel : ViewModel() {
         compactChrome.update { it.copy(hideFloatingPlayer = hidden) }
     }
 
+    fun setNoActivePlayer(noActivePlayer: Boolean) {
+        compactChrome.update { it.copy(noActivePlayer = noActivePlayer) }
+    }
+
     val isLyricsOverlayVisible: StateFlow<Boolean> = lyricsOverlayVisible.asStateFlow()
 
     @Composable
@@ -85,7 +91,7 @@ class AppShellViewModel : ViewModel() {
     ): Dp =
         if (useSidebar) largePlayerInset + navigationBarInset
         else (chrome.measuredBottomBarHeight ?: (bottomBarHeight + navigationBarInset)) +
-                if (chrome.hideFloatingPlayer) 0.dp else floatingPlayerHeight
+                if (chrome.hideFloatingPlayer || chrome.noActivePlayer) 0.dp else floatingPlayerHeight
 
     fun sheetProgress(sheetOffsetPx: Float, sheetHeightPx: Float): Float =
         if (sheetHeightPx > 0f) {

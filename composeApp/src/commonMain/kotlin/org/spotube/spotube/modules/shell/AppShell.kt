@@ -17,6 +17,9 @@
 
 package org.spotube.spotube.modules.shell
 
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
+import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
@@ -407,6 +410,16 @@ internal fun CompactPlayerOverlay(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val chromeUiState by viewModel.compactChromeUiState.collectAsState()
+    val audioPlayer: AudioPlayerInterface = koinInject()
+    val audioPlayerQueue: AudioPlayerQueue = koinInject()
+    val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
+    val hasPlayer = playerUiState.queue.isNotEmpty() &&
+        playerUiState.currentQueueEntry != null &&
+        playerUiState.playerState != PlayerState.IDLE &&
+        playerUiState.playerState != PlayerState.COMPLETED &&
+        !(playerUiState.playerState == PlayerState.PAUSED &&
+            playerUiState.position.inWholeMilliseconds == 0L)
+    LaunchedEffect(hasPlayer) { viewModel.setNoActivePlayer(!hasPlayer) }
     val floatingPlayerHeightPx = with(density) { viewModel.floatingPlayerHeight.toPx() }
     val navBarInsetPx = WindowInsets.navigationBars.getBottom(density).toFloat()
     val bottomBarHeightPx = with(density) {
@@ -475,50 +488,60 @@ internal fun CompactPlayerOverlay(
     Box(modifier = Modifier.fillMaxSize()) {
         content()
 
-        UnstyledBottomSheet(
-            state = sheetState,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Sheet(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    if (expandedPlayerVisible) {
-                        expandedPlayer(
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    alpha = viewModel.compactSheetUiState(progress).expandedPlayerAlpha
-                                },
-                            { scope.launch { sheetState.animateTo(partialDetent) } }
-                        )
-                    }
+        if (hasPlayer) {
+            UnstyledBottomSheet(
+                state = sheetState,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Sheet(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (expandedPlayerVisible) {
+                            expandedPlayer(
+                                Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = viewModel.compactSheetUiState(progress).expandedPlayerAlpha
+                                    },
+                                { scope.launch { sheetState.animateTo(partialDetent) } }
+                            )
+                        }
 
-                    // Always composed: building it (view model, cover art, player state) only once
-                    // progress drops below the fade-out point stalls the collapse mid-drag.
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        val playerModifier = Modifier
-                            .zeroSizeUnless(floatingPlayerVisible)
-                            .graphicsLayer {
-                                alpha = viewModel.floatingPlayerAlpha(progress)
+                        // Always composed: building it (view model, cover art, player state) only once
+                        // progress drops below the fade-out point stalls the collapse mid-drag.
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            val playerModifier = Modifier
+                                .zeroSizeUnless(floatingPlayerVisible)
+                                .graphicsLayer {
+                                    alpha = viewModel.floatingPlayerAlpha(progress)
+                                }
+                            CompositionLocalProvider(LocalPlayerExpand provides expandPlayer) {
+                                floatingPlayer(playerModifier)
                             }
-                        CompositionLocalProvider(LocalPlayerExpand provides expandPlayer) {
-                            floatingPlayer(playerModifier)
                         }
                     }
                 }
             }
-        }
 
-        bottomBar(
-            Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .zeroSizeUnless(floatingPlayerVisible)
-                .onSizeChanged { size ->
-                    viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
-                }
-                .graphicsLayer {
-                    alpha = viewModel.floatingPlayerAlpha(progress)
-                })
+            bottomBar(
+                Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .zeroSizeUnless(floatingPlayerVisible)
+                    .onSizeChanged { size ->
+                        viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
+                    }
+                    .graphicsLayer {
+                        alpha = viewModel.floatingPlayerAlpha(progress)
+                    })
+        } else {
+            bottomBar(
+                Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { size ->
+                        viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
+                    })
+        }
     }
 }
 

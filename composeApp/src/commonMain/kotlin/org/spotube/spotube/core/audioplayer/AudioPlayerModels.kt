@@ -148,7 +148,9 @@ data class PersistedQueueState(
     val entries: List<QueueEntry>,
     val currentIndex: Int,
     val currentCollectionEntry: QueueCollectionEntry? = null,
-    val collectionHistory: List<QueueCollectionEntry> = emptyList())
+    val collectionHistory: List<QueueCollectionEntry> = emptyList(),
+    /** Whether the player was actually playing when this state was saved. */
+    val wasPlaying: Boolean = false)
 
 /**
  * A track's loudness gain (linear; 1 plays it unchanged, above 1 raises it) by its [MediaItem.url].
