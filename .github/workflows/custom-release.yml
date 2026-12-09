@@ -50,6 +50,15 @@ jobs:
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
 
+      - name: Configure release signing
+        run: |
+          cat >> composeApp/local.properties <<'EOF'
+          release.signing.storeFile=/home/runner/.android/debug.keystore
+          release.signing.storePassword=android
+          release.signing.keyAlias=androiddebugkey
+          release.signing.keyPassword=android
+          EOF
+
       - name: Clone compose-webview
         run: |
           git clone --depth 1 --branch fix/linux-wayland-input \
@@ -96,7 +105,7 @@ jobs:
       - name: Build custom APK
         run: |
           set -o pipefail
-          ./gradlew :composeApp:assembleStableDebug \
+          ./gradlew :composeApp:assembleStableRelease \
             "-PspotubeVersion=${{ inputs.version }}" \
             "-PbuildNumber=${{ inputs.build_number }}" \
             --stacktrace 2>&1 | tee apk-build.log
@@ -112,7 +121,7 @@ jobs:
 
       - name: Rename APK
         run: |
-          cp composeApp/build/outputs/apk/stable/debug/composeApp-stable-debug.apk \
+          cp composeApp/build/outputs/apk/stable/release/composeApp-stable-release.apk \
             "Spotube-Modern-${{ inputs.version }}.apk"
 
       - name: Publish release
